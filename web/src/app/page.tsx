@@ -20,6 +20,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useGarage } from "@/context/GarageContext";
 import { SERVICE_AREAS } from "@/lib/i18n/dictionaries";
 import { Badge } from "@/components/ui/Badge";
 
@@ -213,7 +214,12 @@ function MediaFrame({
 
 export default function HomePage() {
   const { locale, t } = useLanguage();
+  const { activeVehicle } = useGarage();
   const router = useRouter();
+
+  const activeCarLabel = activeVehicle
+    ? `${activeVehicle.make} ${activeVehicle.model} ${activeVehicle.year}`
+    : null;
 
   const [queryInput, setQueryInput] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -527,7 +533,9 @@ export default function HomePage() {
       >
         <div className="mb-8 flex items-baseline justify-between gap-4">
           <h2 className="text-balance text-2xl font-bold tracking-[-0.02em] text-[#FEFEFE] sm:text-[26px]">
-            {t.sections.partsTitle}
+            {activeCarLabel
+              ? `${t.sections.partsForCarPrefix} ${activeCarLabel}`
+              : t.sections.partsTitle}
           </h2>
           <Link
             href="/parts"
@@ -559,7 +567,11 @@ export default function HomePage() {
                       <div className="absolute start-3 top-3">
                         <Badge variant="fitment">
                           <Check className="h-3 w-3 text-[#F5B82E]" strokeWidth={2.25} />
-                          <span>{t.sections.fitsCar}</span>
+                          <span>
+                            {activeCarLabel
+                              ? `${t.sections.fitsPrefix} ${activeVehicle?.model} ${activeVehicle?.year}`
+                              : t.sections.fitsCar}
+                          </span>
                         </Badge>
                       </div>
                     </div>
