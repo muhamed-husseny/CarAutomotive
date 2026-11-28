@@ -134,6 +134,83 @@ export interface Dictionary {
     vehicleAddedToast: string;
     activeChangedToast: string;
     retryBtn: string;
+    tabVehicles: string;
+    tabBookings: string;
+    bookingsEmptyTitle: string;
+    bookingsEmptySubtitle: string;
+    exploreWorkshopsCta: string;
+    bookingStatusPending: string;
+    bookingStatusConfirmed: string;
+    bookingStatusCompleted: string;
+    bookingStatusCancelled: string;
+  };
+  workshops: {
+    pageTitle: string;
+    pageSubtitle: string;
+    searchPlaceholder: string;
+    nearMeBtn: string;
+    locating: string;
+    nearMeActive: string;
+    clearNearMe: string;
+    viewList: string;
+    viewMap: string;
+    resultsCount: string;
+    availableNow: string;
+    busyNow: string;
+    yearsExp: string;
+    reviewsWord: string;
+    viewDetails: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    resetFilters: string;
+    backToWorkshops: string;
+    servicesTitle: string;
+    noServices: string;
+    locationTitle: string;
+    bookingTitle: string;
+    bookingDateLabel: string;
+    bookingTimeLabel: string;
+    bookingServiceLabel: string;
+    bookingServicePlaceholder: string;
+    bookingNotesLabel: string;
+    bookingNotesPlaceholder: string;
+    bookingActiveCarHint: string;
+    bookingSubmit: string;
+    bookingSubmitting: string;
+    bookingSuccessTitle: string;
+    bookingSuccessSubtitle: string;
+    viewMyBookings: string;
+    loginToBookTitle: string;
+    loginToBookSubtitle: string;
+    loginToBookCta: string;
+    reviewsTitle: string;
+    noReviewsYet: string;
+    addReviewTitle: string;
+    ratingLabel: string;
+    commentLabel: string;
+    commentPlaceholder: string;
+    submitReview: string;
+    submittingReview: string;
+    reviewSuccessToast: string;
+    loginToReview: string;
+    showcaseNotice: string;
+    coverageBadge: string;
+    resetMapView: string;
+    outsideZoneNotice: string;
+    locationDeniedNotice: string;
+    roadsideCta: string;
+    dropPinHint: string;
+    radiusLabel: string;
+    withinKm: string;
+    etaApprox: string;
+    minsWord: string;
+    callNow: string;
+    clearPinBtn: string;
+    apiOfflineTitle: string;
+    apiOfflineSubtitle: string;
+    retryLoad: string;
+    noNearbyInRadius: string;
+    expandRadiusHint: string;
   };
   footer: {
     tagline: string;
@@ -280,6 +357,87 @@ export const dictionaries: Record<Locale, Dictionary> = {
       vehicleAddedToast: "Vehicle added to your garage",
       activeChangedToast: "Active vehicle updated",
       retryBtn: "Try again",
+      tabVehicles: "My Vehicles",
+      tabBookings: "My Bookings",
+      bookingsEmptyTitle: "No workshop bookings yet",
+      bookingsEmptySubtitle:
+        "Book a certified workshop in 6th of October or Sheikh Zayed to track your appointments here.",
+      exploreWorkshopsCta: "Explore workshops",
+      bookingStatusPending: "Pending",
+      bookingStatusConfirmed: "Confirmed",
+      bookingStatusCompleted: "Completed",
+      bookingStatusCancelled: "Cancelled",
+    },
+    workshops: {
+      pageTitle: "Certified Workshops",
+      pageSubtitle: "6th of October & Sheikh Zayed",
+      searchPlaceholder: "Search workshop name or service...",
+      nearMeBtn: "Near me",
+      locating: "Locating...",
+      nearMeActive: "Sorted by distance",
+      clearNearMe: "Reset",
+      viewList: "List",
+      viewMap: "Map",
+      resultsCount: "workshops",
+      availableNow: "Available",
+      busyNow: "Busy",
+      yearsExp: "yrs exp",
+      reviewsWord: "reviews",
+      viewDetails: "Book & details",
+      emptyTitle: "No workshops match your filters",
+      emptySubtitle: "Try clearing the search or switching between 6th of October and Sheikh Zayed.",
+      resetFilters: "Reset filters",
+      backToWorkshops: "All workshops",
+      servicesTitle: "Services & Estimated Pricing",
+      noServices: "Contact the workshop for detailed service pricing.",
+      locationTitle: "Workshop Location",
+      bookingTitle: "Book an appointment",
+      bookingDateLabel: "Date",
+      bookingTimeLabel: "Time",
+      bookingServiceLabel: "Service (optional)",
+      bookingServicePlaceholder: "General inspection or select a service",
+      bookingNotesLabel: "Notes for the mechanic",
+      bookingNotesPlaceholder: "Describe the issue, noise, or periodic mileage check...",
+      bookingActiveCarHint: "Booking for your active car:",
+      bookingSubmit: "Confirm booking",
+      bookingSubmitting: "Booking...",
+      bookingSuccessTitle: "Appointment requested",
+      bookingSuccessSubtitle: "You can track confirmation and updates in My Garage.",
+      viewMyBookings: "View my bookings",
+      loginToBookTitle: "Sign in to book this workshop",
+      loginToBookSubtitle: "Your booking will be linked to your account and active car.",
+      loginToBookCta: "Sign in to book",
+      reviewsTitle: "Customer Reviews",
+      noReviewsYet: "No reviews yet. Be the first to share your experience.",
+      addReviewTitle: "Leave a review",
+      ratingLabel: "Rating",
+      commentLabel: "Your review",
+      commentPlaceholder: "Share how the service, pricing, and turnaround time were...",
+      submitReview: "Post review",
+      submittingReview: "Posting...",
+      reviewSuccessToast: "Review posted — thank you!",
+      loginToReview: "Sign in to write a review.",
+      showcaseNotice: "Preview listing — start the local API to submit live bookings.",
+      coverageBadge: "Coverage: 6th of October · Sheikh Zayed",
+      resetMapView: "Reset view",
+      outsideZoneNotice:
+        "Your current location is outside our 6th of October & Sheikh Zayed service zone — showing all certified workshops in the area.",
+      locationDeniedNotice:
+        "Location access was declined — click anywhere on the map to pin your location in October or Sheikh Zayed.",
+      roadsideCta: "Car broke down? Locate nearest",
+      dropPinHint: "Or click anywhere on the map to pin your breakdown spot",
+      radiusLabel: "Radius",
+      withinKm: "Within",
+      etaApprox: "~",
+      minsWord: "min",
+      callNow: "Call",
+      clearPinBtn: "Show all",
+      apiOfflineTitle: "Unable to connect to Karkit API",
+      apiOfflineSubtitle:
+        "Make sure the .NET backend server is running on http://localhost:5050 and try again.",
+      retryLoad: "Retry",
+      noNearbyInRadius: "No available mechanics within this radius",
+      expandRadiusHint: "Try expanding the search radius to 10 km or 20 km.",
     },
     footer: {
       tagline:
@@ -425,6 +583,87 @@ export const dictionaries: Record<Locale, Dictionary> = {
       vehicleAddedToast: "تمت إضافة السيارة إلى جراجك",
       activeChangedToast: "تم تحديث العربية النشطة",
       retryBtn: "إعادة المحاولة",
+      tabVehicles: "عربياتي",
+      tabBookings: "حجوزاتي",
+      bookingsEmptyTitle: "مفيش حجوزات ورش لسه",
+      bookingsEmptySubtitle:
+        "احجز معاد في ورشة معتمدة في 6 أكتوبر أو الشيخ زايد وتابع حالة حجزك من هنا.",
+      exploreWorkshopsCta: "استكشف الورش",
+      bookingStatusPending: "قيد التأكيد",
+      bookingStatusConfirmed: "مؤكد",
+      bookingStatusCompleted: "مكتمل",
+      bookingStatusCancelled: "ملغي",
+    },
+    workshops: {
+      pageTitle: "الورش المعتمدة",
+      pageSubtitle: "مدينة 6 أكتوبر والشيخ زايد",
+      searchPlaceholder: "ابحث باسم الورشة أو الخدمة...",
+      nearMeBtn: "الأقرب ليّ",
+      locating: "جاري تحديد موقعك...",
+      nearMeActive: "مرتبة حسب الأقرب",
+      clearNearMe: "إلغاء",
+      viewList: "القائمة",
+      viewMap: "الخريطة",
+      resultsCount: "ورشة",
+      availableNow: "متاح الآن",
+      busyNow: "مشغول حالياً",
+      yearsExp: "سنوات خبرة",
+      reviewsWord: "تقييم",
+      viewDetails: "التفاصيل والحجز",
+      emptyTitle: "مفيش ورش مطابقة للبحث ده",
+      emptySubtitle: "جرب تمسح البحث أو تبدّل بين مدينة 6 أكتوبر والشيخ زايد.",
+      resetFilters: "إعادة ضبط الفلاتر",
+      backToWorkshops: "كل الورش",
+      servicesTitle: "الخدمات والأسعار التقديرية",
+      noServices: "تواصل مع الورشة لمعرفة تفاصيل الأسعار.",
+      locationTitle: "موقع الورشة",
+      bookingTitle: "احجز موعد صيانة",
+      bookingDateLabel: "التاريخ",
+      bookingTimeLabel: "الوقت",
+      bookingServiceLabel: "الخدمة المطلوبة (اختياري)",
+      bookingServicePlaceholder: "كشف عام أو اختر خدمة",
+      bookingNotesLabel: "ملاحظات للفني",
+      bookingNotesPlaceholder: "اوصف المشكلة أو الصيانة الدورية المطلوبة...",
+      bookingActiveCarHint: "الحجز باسم عربيتك النشطة:",
+      bookingSubmit: "تأكيد الحجز",
+      bookingSubmitting: "جاري الحجز...",
+      bookingSuccessTitle: "تم تسجيل حجزك بنجاح",
+      bookingSuccessSubtitle: "تقدر تتابع تأكيد الورشة وحالة الميعاد من جراجي.",
+      viewMyBookings: "عرض حجوزاتي",
+      loginToBookTitle: "سجّل دخولك عشان تحجز معاد",
+      loginToBookSubtitle: "الحجز بيتسجّل باسم حسابك وعربيتك النشطة لمتابعة أسرع.",
+      loginToBookCta: "تسجيل الدخول للحجز",
+      reviewsTitle: "تقييمات العملاء",
+      noReviewsYet: "مفيش تقييمات لسه. كن أول من يشارك تجربته مع الورشة.",
+      addReviewTitle: "أضف تقييمك",
+      ratingLabel: "التقييم",
+      commentLabel: "تعليقك",
+      commentPlaceholder: "احكيلنا عن جودة الشغل، الالتزام بالمواعيد، والأسعار...",
+      submitReview: "نشر التقييم",
+      submittingReview: "جاري النشر...",
+      reviewSuccessToast: "تم نشر تقييمك بنجاح",
+      loginToReview: "سجّل دخولك لإضافة تقييم للورشة.",
+      showcaseNotice: "بيانات عرض — شغّل الباك إند المحلي لإرسال حجوزات حقيقية.",
+      coverageBadge: "نطاق التغطية: 6 أكتوبر · الشيخ زايد",
+      resetMapView: "إعادة العرض",
+      outsideZoneNotice:
+        "موقعك الحالي خارج نطاق التغطية (6 أكتوبر والشيخ زايد) — نعرض لك كل الورش المعتمدة داخل المنطقة.",
+      locationDeniedNotice:
+        "لم يتم السماح بالـ GPS — يمكنك الضغط في أي مكان على الخريطة لتحديد مكان العطل في أكتوبر أو زايد.",
+      roadsideCta: "عربيتك عطلت؟ حدد موقعي الآن",
+      dropPinHint: "أو اضغط في أي نقطة على الخريطة لتحديد مكان العطل",
+      radiusLabel: "نطاق البحث",
+      withinKm: "خلال",
+      etaApprox: "حوالي",
+      minsWord: "دقيقة",
+      callNow: "اتصال",
+      clearPinBtn: "عرض الكل",
+      apiOfflineTitle: "تعذّر الاتصال بخادم كاركيت (API)",
+      apiOfflineSubtitle:
+        "تأكد من تشغيل الباك إند على http://localhost:5050 ثم أعد المحاولة.",
+      retryLoad: "إعادة المحاولة",
+      noNearbyInRadius: "لا يوجد ميكانيكي متاح داخل هذا النطاق",
+      expandRadiusHint: "جرب توسّع نطاق البحث لـ 10 كم أو 20 كم.",
     },
     footer: {
       tagline:

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
@@ -15,7 +15,7 @@ const AUTH_ROUTES = new Set([
   "/reset-password",
 ]);
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { locale, t, toggleLocale } = useLanguage();
 
@@ -58,5 +58,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
     </>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-screen flex-col"
+          style={{ backgroundColor: "#0B0B0D", color: "#FEFEFE" }}
+        >
+          <main className="flex-1">{children}</main>
+        </div>
+      }
+    >
+      <AppShellInner>{children}</AppShellInner>
+    </Suspense>
   );
 }

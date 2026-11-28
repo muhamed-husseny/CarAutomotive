@@ -44,7 +44,7 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                 context.Set<Merchants>().Add(new Merchants
                 {
                     AppUserId = merchantUser.Id,
-                    ShopName = "Cairo Auto Parts Hub",
+                    ShopName = "October & Zayed Auto Parts Hub",
                     CommercialRegister = "CR-EG-2026-9041",
                     Status = "APPROVED"
                 });
@@ -54,8 +54,8 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
             // 3. Seed Customer Demo Vehicles (idempotent)
             await SeedCustomerVehiclesAsync(context, customerUser.Id);
 
-            // 4. Seed 6 Cairo & Giza Workshops with real PostGIS coordinates (idempotent)
-            await SeedCairoGizaWorkshopsAsync(context, userManager, mechanicUser, password);
+            // 4. Seed 6 6th of October & Sheikh Zayed Workshops with real PostGIS coordinates (idempotent)
+            await SeedOctoberZayedWorkshopsAsync(context, userManager, mechanicUser, password);
 
             // 5. Seed Brands, Categories, Spare Parts & Vehicle Fitment Compatibilities (idempotent)
             await SeedCatalogAndFitmentAsync(context, merchantUser.Id);
@@ -149,7 +149,7 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
             await context.SaveChangesAsync();
         }
 
-        private static async Task SeedCairoGizaWorkshopsAsync(
+        private static async Task SeedOctoberZayedWorkshopsAsync(
             ApplicationDbContext context,
             UserManager<AppUser> userManager,
             AppUser primaryMechanicUser,
@@ -162,11 +162,11 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     UserName: primaryMechanicUser.UserName!,
                     FirstName: "Tarek",
                     LastName: "Mansour",
-                    Name: "Maadi Precision Auto Care",
+                    Name: "Zayed Elite Motorworks",
                     Phone: "01012345001",
-                    Address: "Road 9, Maadi, Cairo",
-                    Lng: 31.2597,
-                    Lat: 29.9602,
+                    Address: "Central Axis, Sheikh Zayed",
+                    Lng: 30.9768,
+                    Lat: 30.0444,
                     Rating: 4.9,
                     Reviews: 84,
                     Experience: 14,
@@ -182,37 +182,19 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     UserName: "workshop_nasrcity",
                     FirstName: "Hossam",
                     LastName: "Nabil",
-                    Name: "Nasr City Japanese & Korean Masters",
+                    Name: "Beverly Rapid Diagnostics & Service",
                     Phone: "01012345002",
-                    Address: "Makram Ebeid St, Nasr City, Cairo",
-                    Lng: 31.3360,
-                    Lat: 30.0626,
-                    Rating: 4.7,
-                    Reviews: 62,
-                    Experience: 12,
+                    Address: "Beverly Hills, Sheikh Zayed",
+                    Lng: 30.9554,
+                    Lat: 30.0684,
+                    Rating: 4.8,
+                    Reviews: 76,
+                    Experience: 10,
                     Services: new[]
                     {
-                        ("Periodic 10,000 km Maintenance", "Oil, filters, fluid top-up, 40-point check", 1400m),
-                        ("AC Compressor & Freon Recharge", "Leak test and R134a recharge", 850m)
-                    }
-                ),
-                (
-                    OwnerEmail: "workshop.dokki@carautomotive.demo",
-                    UserName: "workshop_dokki",
-                    FirstName: "Mahmoud",
-                    LastName: "Gamal",
-                    Name: "Dokki Rapid Diagnostics & Brakes",
-                    Phone: "01012345003",
-                    Address: "Tahrir St, Dokki, Giza",
-                    Lng: 31.2089,
-                    Lat: 30.0385,
-                    Rating: 4.6,
-                    Reviews: 51,
-                    Experience: 9,
-                    Services: new[]
-                    {
-                        ("Brake Fluid Flush", "DOT 4 hydraulic brake bleeding", 350m),
-                        ("Battery & Alternator Check", "Load test and charging system repair", 250m)
+                        ("Full Computer Diagnostics (OBD-II)", "Engine, transmission, ABS & airbag fault scan", 250m),
+                        ("AC Compressor & Freon Recharge", "UV leak test and pure R134a recharge", 650m),
+                        ("Battery & Alternator Roadside Rescue", "Load test and on-spot battery replacement", 300m)
                     }
                 ),
                 (
@@ -220,18 +202,19 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     UserName: "workshop_zayed",
                     FirstName: "Sherif",
                     LastName: "Kamel",
-                    Name: "Zayed Elite Motorworks",
+                    Name: "October Precision Auto Center",
                     Phone: "01012345004",
-                    Address: "Central Axis, Sheikh Zayed, Giza",
-                    Lng: 30.9830,
-                    Lat: 30.0218,
+                    Address: "Al Hosary Square, 6th of October",
+                    Lng: 30.9437,
+                    Lat: 29.9726,
                     Rating: 4.8,
-                    Reviews: 73,
+                    Reviews: 94,
                     Experience: 11,
                     Services: new[]
                     {
                         ("3D Wheel Alignment & Balancing", "Laser alignment for all four wheels", 450m),
-                        ("Suspension & Shock Absorber Service", "Control arms, bushings, and shocks", 1200m)
+                        ("Suspension & Shock Absorber Service", "Control arms, bushings, and shocks", 1200m),
+                        ("Roadside Mechanical Rescue", "Emergency starter, belt & cooling repair", 350m)
                     }
                 ),
                 (
@@ -239,18 +222,19 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     UserName: "workshop_october",
                     FirstName: "Mostafa",
                     LastName: "Farouk",
-                    Name: "October Pro Suspension & Tires",
+                    Name: "6th of October Japanese & Korean Masters",
                     Phone: "01012345005",
-                    Address: "Al Hosary Square, 6th of October, Giza",
-                    Lng: 30.9420,
-                    Lat: 29.9697,
-                    Rating: 4.5,
-                    Reviews: 39,
-                    Experience: 8,
+                    Address: "Industrial Zone, 6th of October",
+                    Lng: 30.8965,
+                    Lat: 29.9278,
+                    Rating: 4.7,
+                    Reviews: 112,
+                    Experience: 15,
                     Services: new[]
                     {
-                        ("Tire Mounting & Nitrogen Fill", "4-tire mount, balance, and nitrogen", 400m),
-                        ("Front Suspension Rebuild", "Tie rods, stabilizer links, and alignment", 1500m)
+                        ("Japanese & Korean Periodic Service", "OEM filters & 5W-30 oil for Toyota, Hyundai & Kia", 850m),
+                        ("CVT & Automatic Transmission Service", "OEM transmission fluid flush and calibration", 1300m),
+                        ("Timing Belt & Water Pump Kit", "Complete timing kit replacement with warranty", 1450m)
                     }
                 ),
                 (
@@ -258,18 +242,18 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     UserName: "workshop_zamalek",
                     FirstName: "Wael",
                     LastName: "Rashed",
-                    Name: "Zamalek Concierge Auto Service",
+                    Name: "Juhayna Roadside & Tires Center",
                     Phone: "01012345006",
-                    Address: "26th of July Corridor, Zamalek, Cairo",
-                    Lng: 31.2194,
-                    Lat: 30.0609,
+                    Address: "Juhayna Square, 6th of October",
+                    Lng: 30.9735,
+                    Lat: 30.0074,
                     Rating: 4.8,
-                    Reviews: 47,
-                    Experience: 15,
+                    Reviews: 64,
+                    Experience: 12,
                     Services: new[]
                     {
-                        ("Express Oil & Inspection", "30-minute express service with multi-point report", 1100m),
-                        ("Ignition & Spark Plug Tune-Up", "Iridium spark plugs and coil testing", 750m)
+                        ("Emergency Tire & Battery Rescue", "Fast roadside tire replacement & jump-start", 250m),
+                        ("Ignition & Spark Plug Tune-Up", "Iridium spark plugs and ignition coil testing", 700m)
                     }
                 )
             };
@@ -280,8 +264,11 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                     ? primaryMechanicUser
                     : await EnsureUserAsync(userManager, w.OwnerEmail, w.UserName, w.FirstName, w.LastName, "Mechanic", password);
 
-                var exists = await context.MechanicProfiles.AnyAsync(m => m.UserId == owner.Id || m.Name == w.Name);
-                if (!exists)
+                var existing = await context.MechanicProfiles
+                    .Include(m => m.Services)
+                    .FirstOrDefaultAsync(m => m.UserId == owner.Id);
+
+                if (existing == null)
                 {
                     context.MechanicProfiles.Add(new MechanicProfile
                     {
@@ -302,6 +289,27 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                         }).ToList()
                     });
                 }
+                else
+                {
+                    // Keep seeded demo profiles aligned to 6th of October & Sheikh Zayed on re-seed
+                    existing.Name = w.Name;
+                    existing.PhoneNumber = w.Phone;
+                    existing.Address = w.Address;
+                    existing.Location = new Point(w.Lng, w.Lat) { SRID = 4326 };
+                    existing.AverageRating = w.Rating;
+                    existing.TotalReviews = w.Reviews;
+                    existing.YearsOfExperience = w.Experience;
+                    existing.IsAvailable = true;
+                }
+            }
+
+            // Remove deprecated Arkan demo workshop if previously seeded
+            var deprecatedArkan = await context.MechanicProfiles
+                .Where(m => m.Name == "Arkan Express Auto Care" || m.Name == "Dokki Rapid Diagnostics & Brakes")
+                .ToListAsync();
+            if (deprecatedArkan.Count > 0)
+            {
+                context.MechanicProfiles.RemoveRange(deprecatedArkan);
             }
 
             await context.SaveChangesAsync();

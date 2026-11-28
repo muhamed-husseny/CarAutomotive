@@ -22,140 +22,75 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { useGarage } from "@/context/GarageContext";
 import { SERVICE_AREAS } from "@/lib/i18n/dictionaries";
+import { apiClient } from "@/lib/apiClient";
+import type {
+  MechanicProfileDto,
+  PaginationResponse,
+  ProductDto,
+} from "@/types/api";
+import {
+  isInsideServiceZone,
+  mapApiMechanicToViewModel,
+  type WorkshopViewModel,
+} from "@/data/workshops";
 import { Badge } from "@/components/ui/Badge";
 
-interface WorkshopListing {
+interface PartViewModel {
   id: string;
-  areaId: "october" | "sheikh-zayed";
-  nameEn: string;
-  nameAr: string;
-  areaEn: string;
-  areaAr: string;
-  rating: number;
-  distanceKm: number;
-  startingEgp: number;
-  slotEn: string;
-  slotAr: string;
-  category: string;
-  imagePath: string;
-}
-
-interface PartListing {
-  id: string;
-  titleEn: string;
-  titleAr: string;
-  fitmentEn: string;
-  fitmentAr: string;
+  name: string;
+  fitmentLabel: string;
   priceEgp: number;
   category: string;
   imagePath: string;
+  isCompatible: boolean;
 }
 
-const WORKSHOPS: WorkshopListing[] = [
-  {
-    id: "zayed-motorworks",
-    areaId: "sheikh-zayed",
-    nameEn: "Zayed Elite Motorworks",
-    nameAr: "زايد إيليت لصيانة السيارات",
-    areaEn: "Central Axis, Sheikh Zayed",
-    areaAr: "المحور المركزي، الشيخ زايد",
-    rating: 4.9,
-    distanceKm: 2.1,
-    startingEgp: 450,
-    slotEn: "Today, 4:30 PM",
-    slotAr: "اليوم، 4:30 م",
-    category: "suspension",
-    imagePath: "/images/workshops/october-masters.jpg",
-  },
-  {
-    id: "october-precision",
-    areaId: "october",
-    nameEn: "October Precision Auto Center",
-    nameAr: "أكتوبر بريسيجن لصيانة السيارات",
-    areaEn: "Al Hosary, 6th of October",
-    areaAr: "الحصري، مدينة 6 أكتوبر",
-    rating: 4.8,
-    distanceKm: 3.4,
-    startingEgp: 300,
-    slotEn: "Today, 5:30 PM",
-    slotAr: "اليوم، 5:30 م",
-    category: "brakes",
-    imagePath: "/images/workshops/zayed-motorworks.jpg",
-  },
-  {
-    id: "zayed-diagnostics",
-    areaId: "sheikh-zayed",
-    nameEn: "Beverly Rapid Diagnostics & Service",
-    nameAr: "بيفرلي السريع لكشف الكمبيوتر والصيانة",
-    areaEn: "Beverly Hills, Sheikh Zayed",
-    areaAr: "بيفرلي هيلز، الشيخ زايد",
-    rating: 4.8,
-    distanceKm: 2.8,
-    startingEgp: 250,
-    slotEn: "Tomorrow, 10:00 AM",
-    slotAr: "غداً، 10:00 ص",
-    category: "diagnostics",
-    imagePath: "/images/workshops/october-precision.jpg",
-  },
-  {
-    id: "october-masters",
-    areaId: "october",
-    nameEn: "6th of October Japanese & Korean Masters",
-    nameAr: "ماسترز الياباني والكوري - 6 أكتوبر",
-    areaEn: "Industrial Zone, 6th of October",
-    areaAr: "المنطقة الصناعية، مدينة 6 أكتوبر",
-    rating: 4.7,
-    distanceKm: 4.9,
-    startingEgp: 350,
-    slotEn: "Today, 6:00 PM",
-    slotAr: "اليوم، 6:00 م",
-    category: "oil",
-    imagePath: "/images/workshops/zayed-diagnostics.jpg",
-  },
-];
+function mapProductCategory(categoryName: string): string {
+  const lower = categoryName.toLowerCase();
+  if (lower.includes("brake")) return "brakes";
+  if (lower.includes("oil") || lower.includes("engine")) return "oil";
+  if (lower.includes("susp")) return "suspension";
+  if (lower.includes("ignit") || lower.includes("elect")) return "electrical";
+  if (lower.includes("ac")) return "ac";
+  return "all";
+}
 
-const PARTS: PartListing[] = [
-  {
-    id: "brembo-ceramic-pads",
-    titleEn: "Brembo Ceramic Front Brake Pads",
-    titleAr: "تيل فرامل أمامي بريمبو سيراميك",
-    fitmentEn: "Corolla 2021 · Elantra 2022",
-    fitmentAr: "كورولا 2021 · إلنترا 2022",
-    priceEgp: 1650,
-    category: "brakes",
-    imagePath: "/images/parts/brembo-pads.jpg",
-  },
-  {
-    id: "mobil1-5w30",
-    titleEn: "Mobil 1 Full Synthetic 5W-30 (4L)",
-    titleAr: "زيت موبيل 1 تخليقي 5W-30 (4 لتر)",
-    fitmentEn: "Corolla 2021 · Sunny · Elantra",
-    fitmentAr: "كورولا 2021 · صني · إلنترا",
-    priceEgp: 1350,
-    category: "oil",
-    imagePath: "/images/parts/mobil1-5w30.jpg",
-  },
-  {
-    id: "ngk-iridium",
-    titleEn: "NGK Laser Iridium Spark Plugs (4x)",
-    titleAr: "بوجيهات NGK إيريديوم (4 قطع)",
-    fitmentEn: "Corolla 2021 · Cerato · Elantra",
-    fitmentAr: "كورولا 2021 · سيراتو · إلنترا",
-    priceEgp: 980,
-    category: "electrical",
-    imagePath: "/images/parts/ngk-iridium.jpg",
-  },
-  {
-    id: "bosch-shocks",
-    titleEn: "Bosch Front Gas Shock Absorbers",
-    titleAr: "مساعدين أمامي بوش غاز",
-    fitmentEn: "Corolla 2021 · Elantra 2022 · Cerato",
-    fitmentAr: "كورولا 2021 · إلنترا 2022 · سيراتو",
-    priceEgp: 3100,
-    category: "suspension",
-    imagePath: "/images/parts/bosch-shocks.jpg",
-  },
-];
+function pickProductImage(p: ProductDto): string {
+  if (p.productImages && p.productImages.length > 0 && p.productImages[0]) {
+    return p.productImages[0];
+  }
+  const lower = `${p.name} ${p.categoryName}`.toLowerCase();
+  if (lower.includes("brake") || lower.includes("rotor") || lower.includes("brembo")) {
+    return "/images/parts/brembo-pads.jpg";
+  }
+  if (lower.includes("oil") || lower.includes("mobil") || lower.includes("filter")) {
+    return "/images/parts/mobil1-5w30.jpg";
+  }
+  if (lower.includes("spark") || lower.includes("ngk") || lower.includes("ignition")) {
+    return "/images/parts/ngk-iridium.jpg";
+  }
+  return "/images/parts/bosch-shocks.jpg";
+}
+
+function mapApiProductToViewModel(p: ProductDto): PartViewModel {
+  const fitment =
+    p.compatibilities && p.compatibilities.length > 0
+      ? p.compatibilities
+          .slice(0, 3)
+          .map((c) => `${c.model} ${c.year}`)
+          .join(" · ")
+      : p.brandName;
+
+  return {
+    id: p.id,
+    name: p.name,
+    fitmentLabel: fitment,
+    priceEgp: p.price,
+    category: mapProductCategory(p.categoryName || ""),
+    imagePath: pickProductImage(p),
+    isCompatible: p.isCompatible,
+  };
+}
 
 function MediaFrame({
   src,
@@ -224,13 +159,50 @@ export default function HomePage() {
   const [queryInput, setQueryInput] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeArea, setActiveArea] = useState("all");
+  const [liveWorkshops, setLiveWorkshops] = useState<WorkshopViewModel[]>([]);
+  const [workshopsLoading, setWorkshopsLoading] = useState(true);
+  const [liveParts, setLiveParts] = useState<PartViewModel[]>([]);
+  const [partsLoading, setPartsLoading] = useState(true);
   const [addedIds, setAddedIds] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
+    apiClient
+      .get<MechanicProfileDto[]>("/mechanics", { auth: false })
+      .then((data) => {
+        if (cancelled) return;
+        const mapped = (Array.isArray(data) ? data : [])
+          .filter((m) => isInsideServiceZone(m.latitude, m.longitude))
+          .map((m, idx) => mapApiMechanicToViewModel(m, idx));
+        setLiveWorkshops(mapped);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveWorkshops([]);
+      })
+      .finally(() => {
+        if (!cancelled) setWorkshopsLoading(false);
+      });
+
+    apiClient
+      .get<PaginationResponse<ProductDto>>("/products?pageSize=8", { auth: true })
+      .then((res) => {
+        if (cancelled) return;
+        const items = Array.isArray(res?.data) ? res.data : [];
+        setLiveParts(items.map(mapApiProductToViewModel));
+      })
+      .catch(() => {
+        if (!cancelled) setLiveParts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setPartsLoading(false);
+      });
+
     return () => {
+      cancelled = true;
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -245,15 +217,14 @@ export default function HomePage() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (activeArea !== "all") {
-      const areaObj = SERVICE_AREAS.find((a) => a.id === activeArea);
-      if (areaObj) params.set("city", areaObj.en);
+      params.set("area", activeArea);
     }
     if (queryInput.trim()) params.set("q", queryInput.trim());
     const qs = params.toString();
     router.push(qs ? `/workshops?${qs}` : "/workshops");
   }
 
-  function handleAddPart(part: PartListing) {
+  function handleAddPart(part: PartViewModel) {
     const exists = addedIds.includes(part.id);
     const next = exists
       ? addedIds.filter((id) => id !== part.id)
@@ -264,15 +235,14 @@ export default function HomePage() {
       new CustomEvent("karkit-cart-updated", { detail: { count: next.length } })
     );
 
-    const name = locale === "ar" ? part.titleAr : part.titleEn;
     triggerToast(
       exists
         ? locale === "ar"
-          ? `تمت إزالة ${name}`
-          : `Removed ${name}`
+          ? `تمت إزالة ${part.name}`
+          : `Removed ${part.name}`
         : locale === "ar"
-          ? `تمت إضافة ${name} للسلة`
-          : `Added ${name} to cart`
+          ? `تمت إضافة ${part.name} للسلة`
+          : `Added ${part.name} to cart`
     );
   }
 
@@ -288,21 +258,38 @@ export default function HomePage() {
 
   const byAreaWorkshops =
     activeArea === "all"
-      ? WORKSHOPS
-      : WORKSHOPS.filter((w) => w.areaId === activeArea);
+      ? liveWorkshops
+      : liveWorkshops.filter((w) => w.areaId === activeArea);
 
   const byAreaAndCat =
     activeCategory === "all"
       ? byAreaWorkshops
       : byAreaWorkshops.filter((w) => w.category === activeCategory);
 
-  const visibleWorkshops = byAreaAndCat.length > 0 ? byAreaAndCat : byAreaWorkshops;
+  const visibleWorkshops = (byAreaAndCat.length > 0 ? byAreaAndCat : byAreaWorkshops).slice(0, 4);
 
   const filteredParts =
     activeCategory === "all"
-      ? PARTS
-      : PARTS.filter((p) => p.category === activeCategory);
-  const visibleParts = filteredParts.length > 0 ? filteredParts : PARTS;
+      ? liveParts
+      : liveParts.filter((p) => p.category === activeCategory);
+  const candidateParts = filteredParts.length > 0 ? filteredParts : liveParts;
+  const visibleParts = (() => {
+    if (activeCategory !== "all") return candidateParts.slice(0, 4);
+    const seenCategories = new Set<string>();
+    const diverse: PartViewModel[] = [];
+    for (const part of candidateParts) {
+      if (!seenCategories.has(part.category)) {
+        seenCategories.add(part.category);
+        diverse.push(part);
+      }
+      if (diverse.length === 4) break;
+    }
+    for (const part of candidateParts) {
+      if (diverse.length === 4) break;
+      if (!diverse.some((d) => d.id === part.id)) diverse.push(part);
+    }
+    return diverse;
+  })();
 
   const filterKey = `${activeArea}-${activeCategory}`;
 
@@ -472,58 +459,81 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div
-          key={`workshops-${filterKey}`}
-          className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {visibleWorkshops.map((w, idx) => (
-            <Link
-              key={w.id}
-              href="/workshops"
-              className="animate-glide-in group block"
-              style={{ animationDelay: `${idx * 40}ms` }}
-            >
-              <MediaFrame
-                src={w.imagePath}
-                alt={locale === "ar" ? w.nameAr : w.nameEn}
-                fallbackLabel={t.sections.photoSlotWorkshop}
-              />
-
-              <div className="mt-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-[15px] font-semibold text-[#FEFEFE] line-clamp-1 group-hover:text-white transition-colors">
-                    {locale === "ar" ? w.nameAr : w.nameEn}
-                  </h3>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#FEFEFE] tabular-nums">
-                    <Star
-                      className="h-3.5 w-3.5 fill-[#F5B82E] text-[#F5B82E]"
-                      strokeWidth={1.75}
-                    />
-                    {w.rating.toFixed(1)}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-[13px] text-[#9E9EA8] line-clamp-1">
-                  {locale === "ar" ? w.areaAr : w.areaEn} · {w.distanceKm}{" "}
-                  {t.sections.kmAway}
-                </p>
-
-                <p className="mt-0.5 text-[13px] text-[#9E9EA8]">
-                  {locale === "ar" ? w.slotAr : w.slotEn}
-                </p>
-
-                <p className="mt-2.5 text-[14px] text-[#FEFEFE] tabular-nums">
-                  <span className="text-[13px] font-normal text-[#9E9EA8]">
-                    {t.sections.fromPrice}
-                  </span>{" "}
-                  <span className="font-bold">
-                    {w.startingEgp} {t.sections.egp}
-                  </span>
-                </p>
+        {workshopsLoading ? (
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="space-y-3">
+                <div className="aspect-[4/3] w-full rounded-[16px] skeleton-shimmer" />
+                <div className="h-4 w-3/4 rounded skeleton-shimmer" />
+                <div className="h-3 w-1/2 rounded skeleton-shimmer" />
               </div>
-            </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : visibleWorkshops.length === 0 ? (
+          <div
+            className="rounded-[12px] border border-white/10 p-8 text-center space-y-2"
+            style={{ backgroundColor: "#141418" }}
+          >
+            <p className="text-sm font-semibold text-[#FEFEFE]">{t.workshops.apiOfflineTitle}</p>
+            <p className="text-xs text-[#9E9EA8]">{t.workshops.apiOfflineSubtitle}</p>
+          </div>
+        ) : (
+          <div
+            key={`workshops-${filterKey}`}
+            className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {visibleWorkshops.map((w, idx) => (
+              <Link
+                key={w.id}
+                href={`/workshops/${encodeURIComponent(w.id)}`}
+                className="animate-glide-in group block"
+                style={{ animationDelay: `${idx * 40}ms` }}
+              >
+                <MediaFrame
+                  src={w.imagePath}
+                  alt={w.name}
+                  fallbackLabel={t.sections.photoSlotWorkshop}
+                />
+
+                <div className="mt-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3
+                      dir="auto"
+                      className="text-[15px] font-semibold text-[#FEFEFE] line-clamp-1 group-hover:text-white transition-colors"
+                    >
+                      {w.name}
+                    </h3>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#FEFEFE] tabular-nums">
+                      <Star
+                        className="h-3.5 w-3.5 fill-[#F5B82E] text-[#F5B82E]"
+                        strokeWidth={1.75}
+                      />
+                      {w.averageRating.toFixed(1)}
+                    </span>
+                  </div>
+
+                  <p dir="auto" className="mt-1 text-[13px] text-[#9E9EA8] line-clamp-1">
+                    {w.address}
+                  </p>
+
+                  <p className="mt-0.5 text-[13px] text-[#9E9EA8] tabular-nums">
+                    {w.isAvailable ? t.workshops.availableNow : t.workshops.busyNow} ·{" "}
+                    {w.yearsOfExperience} {t.workshops.yearsExp}
+                  </p>
+
+                  <p className="mt-2.5 text-[14px] text-[#FEFEFE] tabular-nums">
+                    <span className="text-[13px] font-normal text-[#9E9EA8]">
+                      {t.sections.fromPrice}
+                    </span>{" "}
+                    <span className="font-bold">
+                      {w.startingEgp.toLocaleString()} {t.sections.egp}
+                    </span>
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Section 2: Genuine Spare Parts */}
@@ -546,24 +556,44 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div
-          key={`parts-${activeCategory}`}
-          className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {visibleParts.map((part, idx) => {
-            const isAdded = addedIds.includes(part.id);
-            return (
-              <div
-                key={part.id}
-                className="animate-glide-in group"
-                style={{ animationDelay: `${idx * 40}ms` }}
-              >
-                    <div className="relative">
-                      <MediaFrame
-                        src={part.imagePath}
-                        alt={locale === "ar" ? part.titleAr : part.titleEn}
-                        fallbackLabel={t.sections.photoSlotPart}
-                      />
+        {partsLoading ? (
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="space-y-3">
+                <div className="aspect-[4/3] w-full rounded-[16px] skeleton-shimmer" />
+                <div className="h-4 w-3/4 rounded skeleton-shimmer" />
+                <div className="h-3 w-1/2 rounded skeleton-shimmer" />
+              </div>
+            ))}
+          </div>
+        ) : visibleParts.length === 0 ? (
+          <div
+            className="rounded-[12px] border border-white/10 p-8 text-center space-y-2"
+            style={{ backgroundColor: "#141418" }}
+          >
+            <p className="text-sm font-semibold text-[#FEFEFE]">{t.workshops.apiOfflineTitle}</p>
+            <p className="text-xs text-[#9E9EA8]">{t.workshops.apiOfflineSubtitle}</p>
+          </div>
+        ) : (
+          <div
+            key={`parts-${activeCategory}`}
+            className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {visibleParts.map((part, idx) => {
+              const isAdded = addedIds.includes(part.id);
+              return (
+                <div
+                  key={part.id}
+                  className="animate-glide-in group"
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                >
+                  <div className="relative">
+                    <MediaFrame
+                      src={part.imagePath}
+                      alt={part.name}
+                      fallbackLabel={t.sections.photoSlotPart}
+                    />
+                    {(part.isCompatible || activeCarLabel) && (
                       <div className="absolute start-3 top-3">
                         <Badge variant="fitment">
                           <Check className="h-3 w-3 text-[#F5B82E]" strokeWidth={2.25} />
@@ -574,45 +604,48 @@ export default function HomePage() {
                           </span>
                         </Badge>
                       </div>
-                    </div>
+                    )}
+                  </div>
 
-                    <div className="mt-3.5">
-                      <Link
-                        href="/parts"
-                        className="block text-[15px] font-semibold text-[#FEFEFE] hover:text-white transition-colors line-clamp-1"
-                      >
-                        {locale === "ar" ? part.titleAr : part.titleEn}
-                      </Link>
-                      <p className="mt-0.5 text-[13px] text-[#9E9EA8] line-clamp-1">
-                        {locale === "ar" ? part.fitmentAr : part.fitmentEn}
-                      </p>
+                  <div className="mt-3.5">
+                    <Link
+                      href="/parts"
+                      dir="auto"
+                      className="block text-[15px] font-semibold text-[#FEFEFE] hover:text-white transition-colors line-clamp-1"
+                    >
+                      {part.name}
+                    </Link>
+                    <p dir="auto" className="mt-0.5 text-[13px] text-[#9E9EA8] line-clamp-1">
+                      {part.fitmentLabel}
+                    </p>
 
-                      <div className="mt-3 flex items-center justify-between gap-3">
-                        <span className="text-[15px] font-bold text-[#FEFEFE] tabular-nums">
-                          {part.priceEgp.toLocaleString()}{" "}
-                          <span className="text-xs font-normal text-[#9E9EA8]">
-                            {t.sections.egp}
-                          </span>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <span className="text-[15px] font-bold text-[#FEFEFE] tabular-nums">
+                        {part.priceEgp.toLocaleString()}{" "}
+                        <span className="text-xs font-normal text-[#9E9EA8]">
+                          {t.sections.egp}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => handleAddPart(part)}
-                          className="pressable inline-flex items-center gap-1 rounded-[6px] px-4 py-1.5 text-xs font-semibold cursor-pointer"
-                          style={
-                            isAdded
-                              ? { backgroundColor: "#FEFEFE", color: "#0B0B0D" }
-                              : { backgroundColor: "#B51219", color: "#FEFEFE" }
-                          }
-                        >
-                          {isAdded && <Check className="h-3.5 w-3.5" strokeWidth={2} />}
-                          <span>{isAdded ? t.sections.added : t.sections.add}</span>
-                        </button>
-                      </div>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleAddPart(part)}
+                        className="pressable inline-flex items-center gap-1 rounded-[6px] px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                        style={
+                          isAdded
+                            ? { backgroundColor: "#FEFEFE", color: "#0B0B0D" }
+                            : { backgroundColor: "#B51219", color: "#FEFEFE" }
+                        }
+                      >
+                        {isAdded && <Check className="h-3.5 w-3.5" strokeWidth={2} />}
+                        <span>{isAdded ? t.sections.added : t.sections.add}</span>
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-        </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Subtle Toast Feedback */}

@@ -87,6 +87,101 @@ export interface CreateVehicleDto {
   imageUrl?: string;
 }
 
+/** Mirrors CarAutomotive.Core.DTOs.MechanicDtos.MechanicServiceDto */
+export interface MechanicServiceDto {
+  id: number;
+  serviceName: string;
+  description?: string | null;
+  estimatedPrice: number;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.MechanicDtos.MechanicProfileDto */
+export interface MechanicProfileDto {
+  id: string;
+  name: string;
+  phoneNumber: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  averageRating: number;
+  totalReviews: number;
+  yearsOfExperience: number;
+  isAvailable: boolean;
+  services: MechanicServiceDto[];
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.MechanicDtos.NearbyMechanicDto */
+export interface NearbyMechanicDto extends MechanicProfileDto {
+  distanceInMeters: number;
+  distanceKm: number;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.AppointmentsDto.CreateAppointmentDto */
+export interface CreateAppointmentDto {
+  mechanicId: string;
+  appointmentDate: string;
+  notes: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.AppointmentsDto.AppointmentDto */
+export interface AppointmentDto {
+  id: number;
+  mechanicId: string;
+  mechanicName: string;
+  userName: string;
+  appointmentDate: string;
+  notes: string;
+  status: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.ReviewsDto.ReviewDto */
+export interface ReviewDto {
+  id: number;
+  clientName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.ReviewsDto.CreateReviewDto */
+export interface CreateReviewDto {
+  mechanicId: string;
+  rating: number;
+  comment: string;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.CompatibilityDto */
+export interface CompatibilityDto {
+  make: string;
+  model: string;
+  year: number;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.ProductDto */
+export interface ProductDto {
+  id: string;
+  name: string;
+  description?: string | null;
+  price: number;
+  stockCount: number;
+  createdDate: string;
+  categoryId: number;
+  categoryName: string;
+  brandId: number;
+  brandName: string;
+  isCompatible: boolean;
+  productImages: string[];
+  compatibilities: CompatibilityDto[];
+}
+
+/** Mirrors CarAutomotive.Application.Helpers.Pagination<T> */
+export interface PaginationResponse<T> {
+  pageIndex: number;
+  pageSize: number;
+  count: number;
+  data: T[];
+}
+
 /** Mirrors CarAutomotive.Core.Errors.ApiResponse & ApiValidationErrorResponse */
 export interface ApiErrorPayload {
   statusCode: number;
