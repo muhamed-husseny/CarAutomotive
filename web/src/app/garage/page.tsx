@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  Calendar,
   Car,
   Check,
   Fuel,
@@ -16,14 +18,21 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useGarage } from "@/context/GarageContext";
-import { ApiError } from "@/lib/apiClient";
+import { ApiError, apiClient } from "@/lib/apiClient";
+import type { AppointmentDto } from "@/types/api";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const FUEL_TYPES = ["Petrol", "Hybrid", "Electric", "Diesel"] as const;
 
-export default function GaragePage() {
+function GaragePageContent() {
   const { locale, t } = useLanguage();
   const { isAuthenticated } = useAuth();
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "bookings" ? "bookings" : "vehicles";
+  const [activeTab, setActiveTab] = useState<"vehicles" | "bookings">(initialTab);
+  const [bookings, setBookings] = useState<AppointmentDto[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+  const [bookingsError, setBookingsError] = useState<string | null>(null);
   const {
     vehicles,
     activeVehicle,
@@ -55,6 +64,54 @@ export default function GaragePage() {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  const [bookingsReloadKey, setBookingsReloadKey] = useState(0);
+
+  const loadBookings = useCallback(() => {
+    setBookingsLoading(true);
+    setBookingsError(null);
+    setBookingsReloadKey((prev) => prev + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== "bookings") return;
+    let cancelled = false;
+
+    apiClient
+      .get<AppointmentDto[]>("/appointments/my-appointments")
+      .then((data) => {
+        if (cancelled) return;
+        setBookings(Array.isArray(data) ? data : []);
+        setBookingsError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setBookingsError(
+          err instanceof ApiError
+            ? err.message
+            : locale === "ar"
+              ? "تعذّر تحميل الحجوزات حالياً."
+              : "Could not load your bookings right now."
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setBookingsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, activeTab, bookingsReloadKey, locale]);
+
+  function getStatusLabel(status: string): string {
+    const normalized = status.toLowerCase();
+    if (normalized.includes("confirm")) return t.garage.bookingStatusConfirmed;
+    if (normalized.includes("complet")) return t.garage.bookingStatusCompleted;
+    if (normalized.includes("cancel")) return t.garage.bookingStatusCancelled;
+    return t.garage.bookingStatusPending;
+  }
 
   function showToast(msg: string) {
     setToast(msg);
@@ -125,7 +182,7 @@ export default function GaragePage() {
             <p className="max-w-xl text-sm text-[#9E9EA8]">{t.garage.subtitle}</p>
           </div>
 
-          {isAuthenticated && (
+          {isAuthenticated && activeTab === "vehicles" && (
             <button
               type="button"
               onClick={() => setShowAddForm((prev) => !prev)}
@@ -178,6 +235,121 @@ export default function GaragePage() {
           </div>
         ) : (
           <div className="mt-8 space-y-8">
+            {/* Vehicles / Bookings Tab Switcher */}
+            <div
+              className="inline-flex rounded-[8px] border border-white/12 p-1"
+              style={{ backgroundColor: "#141418" }}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveTab("vehicles")}
+                className="pressable inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-xs font-bold cursor-pointer"
+                style={
+                  activeTab === "vehicles"
+                    ? { backgroundColor: "#FEFEFE", color: "#0B0B0D" }
+                    : { color: "#9E9EA8" }
+                }
+              >
+                <Car className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>{t.garage.tabVehicles}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("bookings");
+                  setShowAddForm(false);
+                  setBookingsLoading(true);
+                  setBookingsError(null);
+                }}
+                className="pressable inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-xs font-bold cursor-pointer"
+                style={
+                  activeTab === "bookings"
+                    ? { backgroundColor: "#FEFEFE", color: "#0B0B0D" }
+                    : { color: "#9E9EA8" }
+                }
+              >
+                <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>{t.garage.tabBookings}</span>
+              </button>
+            </div>
+
+            {activeTab === "bookings" ? (
+              bookingsLoading ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {[1, 2].map((i) => (
+                    <Skeleton key={i} className="h-36 rounded-[12px]" />
+                  ))}
+                </div>
+              ) : bookingsError ? (
+                <div
+                  className="flex flex-col items-center justify-center rounded-[12px] border border-white/10 p-8 text-center space-y-3"
+                  style={{ backgroundColor: "#141418" }}
+                >
+                  <AlertCircle className="h-6 w-6 text-[#FF6B6B]" strokeWidth={1.75} />
+                  <p className="text-sm text-[#FEFEFE]">{bookingsError}</p>
+                  <button
+                    type="button"
+                    onClick={loadBookings}
+                    className="pressable inline-flex items-center gap-1.5 rounded-[8px] border border-white/15 px-4 py-2 text-xs font-semibold text-[#FEFEFE] cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{t.garage.retryBtn}</span>
+                  </button>
+                </div>
+              ) : bookings.length === 0 ? (
+                <div
+                  className="mx-auto max-w-lg rounded-[16px] border border-white/10 p-8 text-center space-y-3"
+                  style={{ backgroundColor: "#141418" }}
+                >
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] border border-white/12 bg-white/5 text-[#FEFEFE]">
+                    <Calendar className="h-6 w-6" strokeWidth={1.75} />
+                  </div>
+                  <h2 className="text-lg font-bold text-[#FEFEFE]">
+                    {t.garage.bookingsEmptyTitle}
+                  </h2>
+                  <p className="text-sm text-[#9E9EA8]">{t.garage.bookingsEmptySubtitle}</p>
+                  <Link
+                    href="/workshops"
+                    className="pressable mt-2 inline-flex items-center justify-center rounded-[8px] px-5 py-2.5 text-xs font-bold text-[#FEFEFE]"
+                    style={{ backgroundColor: "#B51219" }}
+                  >
+                    {t.garage.exploreWorkshopsCta}
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {bookings.map((b) => (
+                    <div
+                      key={b.id}
+                      className="rounded-[12px] border border-white/10 p-5 space-y-3"
+                      style={{ backgroundColor: "#141418" }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-base font-bold text-[#FEFEFE]">
+                            {b.mechanicName}
+                          </h3>
+                          <p className="mt-1 text-xs text-[#9E9EA8] tabular-nums">
+                            {new Date(b.appointmentDate).toLocaleString(
+                              locale === "ar" ? "ar-EG" : "en-US",
+                              { dateStyle: "medium", timeStyle: "short" }
+                            )}
+                          </p>
+                        </div>
+                        <span className="rounded-[6px] border border-white/15 bg-white/6 px-2.5 py-1 text-[11px] font-semibold text-[#FEFEFE]">
+                          {getStatusLabel(b.status)}
+                        </span>
+                      </div>
+
+                      {b.notes && (
+                        <p className="text-xs leading-relaxed text-[#9E9EA8]">{b.notes}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (
+              <>
             {/* Add Vehicle Drawer Form */}
             {showAddForm && (
               <form
@@ -504,6 +676,8 @@ export default function GaragePage() {
                 })}
               </div>
             )}
+              </>
+            )}
           </div>
         )}
       </div>
@@ -520,5 +694,20 @@ export default function GaragePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function GaragePage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="min-h-[calc(100vh-76px)]"
+          style={{ backgroundColor: "#0B0B0D" }}
+        />
+      }
+    >
+      <GaragePageContent />
+    </Suspense>
   );
 }

@@ -89,13 +89,15 @@ namespace CarAutomotive.Tests.Integration
             Assert.True(await userManager.IsInRoleAsync(mechanic, "Mechanic"));
             Assert.True(await userManager.IsInRoleAsync(merchant, "Merchant"));
 
-            // Verify exact counts (zero duplicates)
+            // Verify exact counts (zero duplicates, strictly 6th of October & Sheikh Zayed)
             var workshops = await db.MechanicProfiles.Include(m => m.Services).ToListAsync();
-            Assert.Equal(6, workshops.Count);
+            Assert.Equal(5, workshops.Count);
             Assert.All(workshops, w =>
             {
                 Assert.NotNull(w.Location);
                 Assert.Equal(4326, w.Location.SRID);
+                Assert.InRange(w.Location.Y, 29.88, 30.12);
+                Assert.InRange(w.Location.X, 30.82, 31.06);
                 Assert.NotEmpty(w.Services);
             });
 
