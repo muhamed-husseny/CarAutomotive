@@ -3,7 +3,8 @@ import type { ApiErrorPayload, AppUserDto, AuthSession, TokenRequestDto, UserRol
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") || "http://localhost:5050/api/v1";
 
-const AUTH_STORAGE_KEY = "karkit_auth_session";
+export const AUTH_STORAGE_KEY = "karkit_auth_session";
+export const AUTH_CHANGE_EVENT = "karkit-auth-change";
 
 export class ApiError extends Error {
   statusCode: number;
@@ -44,11 +45,19 @@ export function decodeRoleFromJwt(token: string): UserRole {
   }
 }
 
-export function getStoredSession(): AuthSession | null {
+export function getStoredSessionRaw(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
+    return window.localStorage.getItem(AUTH_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredSession(): AuthSession | null {
+  const raw = getStoredSessionRaw();
+  if (!raw) return null;
+  try {
     return JSON.parse(raw) as AuthSession;
   } catch {
     return null;
@@ -66,6 +75,7 @@ export function saveStoredSession(user: AppUserDto): AuthSession {
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
     } catch {
       // Ignore storage errors
     }
@@ -74,11 +84,13 @@ export function saveStoredSession(user: AppUserDto): AuthSession {
 }
 
 export function clearStoredSession(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(AUTH_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+    } catch {
+      // Ignore storage errors
+    }
   }
 }
 
@@ -126,21 +138,81 @@ async function refreshAccessToken(): Promise<AuthSession | null> {
   return inflightRefresh;
 }
 
+interface IdentityErrorItem {
+  code?: string;
+  description?: string;
+}
+
 async function parseErrorResponse(res: Response): Promise<ApiError> {
   if (res.status === 429) {
     return new ApiError(429, "Too many requests. Please wait a moment and try again.");
   }
 
-  try {
-    const data = (await res.json()) as Partial<ApiErrorPayload>;
-    return new ApiError(
-      data.statusCode ?? res.status,
-      data.message || res.statusText || "Request failed",
-      data.errors
-    );
-  } catch {
+  const text = await res.text();
+  if (!text) {
     return new ApiError(res.status, res.statusText || "Request failed");
   }
+
+  try {
+    const parsed: unknown = JSON.parse(text);
+
+    // Case 1: ASP.NET Identity error array: [{ code, description }]
+    if (Array.isArray(parsed)) {
+      const messages = parsed
+        .map((item) => {
+          if (typeof item === "string") return item;
+          if (item && typeof item === "object") {
+            return (item as IdentityErrorItem).description || (item as IdentityErrorItem).code;
+          }
+          return undefined;
+        })
+        .filter((m): m is string => Boolean(m));
+      if (messages.length > 0) {
+        return new ApiError(res.status, messages[0], messages);
+      }
+    }
+
+    // Case 2: Plain JSON string (e.g., Unauthorized("Invalid email or password"))
+    if (typeof parsed === "string" && parsed.trim()) {
+      return new ApiError(res.status, parsed.trim());
+    }
+
+    // Case 3: ApiResponse / ApiValidationErrorResponse / ProblemDetails
+    if (parsed && typeof parsed === "object") {
+      const obj = parsed as Partial<ApiErrorPayload> & {
+        title?: string;
+        errors?: string[] | Record<string, string[]>;
+      };
+
+      let flattenedErrors: string[] | undefined;
+      if (Array.isArray(obj.errors)) {
+        flattenedErrors = obj.errors.filter(
+          (e): e is string => typeof e === "string" && e.length > 0
+        );
+      } else if (obj.errors && typeof obj.errors === "object") {
+        flattenedErrors = Object.values(obj.errors)
+          .flat()
+          .filter((e): e is string => typeof e === "string" && e.length > 0);
+      }
+
+      const message =
+        obj.message ||
+        (flattenedErrors && flattenedErrors.length > 0 ? flattenedErrors[0] : undefined) ||
+        obj.title ||
+        res.statusText ||
+        "Request failed";
+
+      return new ApiError(obj.statusCode ?? res.status, message, flattenedErrors);
+    }
+  } catch {
+    // Plain text response (e.g., Unauthorized("Invalid email or password"))
+    const cleaned = text.replace(/^"|"$/g, "").trim();
+    if (cleaned) {
+      return new ApiError(res.status, cleaned);
+    }
+  }
+
+  return new ApiError(res.status, res.statusText || "Request failed");
 }
 
 export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
@@ -181,17 +253,30 @@ export async function apiRequest<T>(
     body === undefined
       ? undefined
       : body instanceof FormData
-      ? body
-      : JSON.stringify(body);
+        ? body
+        : JSON.stringify(body);
 
-  let response = await fetch(url, {
-    ...rest,
-    headers: buildHeaders(session?.token),
-    body: serializedBody,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...rest,
+      headers: buildHeaders(session?.token),
+      body: serializedBody,
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "Unable to reach Karkit API server. Make sure the backend is running on localhost:5050."
+    );
+  }
 
   // Attempt single-flight refresh on 401 when we had a session
-  if (response.status === 401 && auth && session?.refreshToken && !path.includes("/account/refresh-token")) {
+  if (
+    response.status === 401 &&
+    auth &&
+    session?.refreshToken &&
+    !path.includes("/account/refresh-token")
+  ) {
     const renewed = await refreshAccessToken();
     if (renewed?.token) {
       response = await fetch(url, {
