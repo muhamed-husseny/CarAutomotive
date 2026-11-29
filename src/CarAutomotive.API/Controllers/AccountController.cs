@@ -147,27 +147,28 @@ namespace CarAutomotive.API.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto model)
         {
+            const string genericMessage = "If the email exists, a reset link has been generated.";
             var user = await _userManager.FindByEmailAsync(model.Email);
 
             if (user == null)
-                return Ok("If the email exists, a reset link has been generated.");
+                return Ok(new { message = genericMessage });
 
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-
-            var token =
-                await _userManager.GeneratePasswordResetTokenAsync(user);
-
-
-            var encodedToken =
-                WebEncoders.Base64UrlEncode(
-                    Encoding.UTF8.GetBytes(token));
-
-
-            return Ok(new
+            // Never expose raw password-reset tokens in Production HTTP responses (prevents account takeover)
+            var env = HttpContext.RequestServices.GetService<IWebHostEnvironment>();
+            if (env != null && env.IsDevelopment())
             {
-                Email = user.Email,
-                Token = encodedToken
-            });
+                return Ok(new
+                {
+                    message = genericMessage,
+                    Email = user.Email,
+                    Token = encodedToken
+                });
+            }
+
+            return Ok(new { message = genericMessage });
         }
         [EnableRateLimiting("StrictPolicy")]
         [HttpPost("reset-password")]
