@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { resolveProductImageByName } from "@/data/parts";
+import { localizeCategoryName, resolveProductImageByName } from "@/data/parts";
 
 export function CartDrawer() {
   const { locale, t } = useLanguage();
@@ -142,7 +142,9 @@ export function CartDrawer() {
                           >
                             {item.productName}
                           </Link>
-                          <p className="mt-0.5 text-[11px] text-[#9E9EA8]">{item.categoryName}</p>
+                          <p className="mt-0.5 text-[11px] text-[#9E9EA8]">
+                            {localizeCategoryName(item.categoryName, locale)}
+                          </p>
                         </div>
 
                         <button
