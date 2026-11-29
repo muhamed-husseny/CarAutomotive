@@ -309,7 +309,7 @@ export default function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center rtl:-scale-x-100"
+          className="object-cover object-center -scale-x-100"
         />
 
         {/* Soft Cinematic Vignette seamlessly melting into Premiere Obsidian (#0B0B0D) */}
@@ -327,23 +327,23 @@ export default function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 ltr:bg-gradient-to-r rtl:bg-gradient-to-l from-[#140304]/92 via-[#140304]/50 to-transparent"
+          className="absolute inset-0 bg-gradient-to-l from-[#140304]/92 via-[#140304]/50 to-transparent"
         />
 
-        {/* Vertically Centered Monumental Copy — Maximum Breathing Room */}
+        {/* Vertically Centered Monumental Copy — Anchored on the right in both AR and EN */}
         <div className="relative z-10 mx-auto flex min-h-[500px] max-w-[1360px] flex-col justify-center px-4 py-14 sm:min-h-[540px] sm:px-6 lg:min-h-[600px] lg:px-10">
-          <div className="max-w-lg space-y-5 sm:space-y-6">
+          <div className="max-w-lg space-y-5 sm:space-y-6 ltr:ml-auto ltr:text-right">
             <h1 className="text-balance text-[42px] font-black tracking-[-0.03em] text-[#FEFEFE] sm:text-6xl lg:text-[68px] leading-[1.08]">
               {t.hero.headlineLine1}
               <br />
               {t.hero.headlineLine2}
             </h1>
 
-            <p className="max-w-md text-[15px] font-normal leading-relaxed text-[#FEFEFE]/85 sm:text-[17px]">
+            <p className="max-w-md text-[15px] font-normal leading-relaxed text-[#FEFEFE]/85 sm:text-[17px] ltr:ml-auto">
               {t.hero.subtitle}
             </p>
 
-            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 ltr:sm:justify-end">
               <a
                 href="#workshops"
                 className="pressable inline-flex w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#FEFEFE] px-7 py-3.5 text-sm font-bold text-[#0B0B0D] shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:bg-[#EBEBEB] sm:w-auto"
