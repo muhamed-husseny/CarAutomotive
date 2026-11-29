@@ -11,6 +11,7 @@ import {
   Fuel,
   Gauge,
   Loader2,
+  Package,
   Plus,
   RefreshCw,
   X,
@@ -19,7 +20,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { useGarage } from "@/context/GarageContext";
 import { ApiError, apiClient } from "@/lib/apiClient";
-import type { AppointmentDto } from "@/types/api";
+import type { AppointmentDto, OrderResponseDto } from "@/types/api";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const FUEL_TYPES = ["Petrol", "Hybrid", "Electric", "Diesel"] as const;
@@ -28,11 +29,18 @@ function GaragePageContent() {
   const { locale, t } = useLanguage();
   const { isAuthenticated } = useAuth();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get("tab") === "bookings" ? "bookings" : "vehicles";
-  const [activeTab, setActiveTab] = useState<"vehicles" | "bookings">(initialTab);
+  const urlTab = searchParams.get("tab");
+  const initialTab: "vehicles" | "bookings" | "orders" =
+    urlTab === "bookings" ? "bookings" : urlTab === "orders" ? "orders" : "vehicles";
+  const [activeTab, setActiveTab] = useState<"vehicles" | "bookings" | "orders">(initialTab);
   const [bookings, setBookings] = useState<AppointmentDto[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingsError, setBookingsError] = useState<string | null>(null);
+  const [orders, setOrders] = useState<OrderResponseDto[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [ordersReloadKey, setOrdersReloadKey] = useState(0);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
   const {
     vehicles,
     activeVehicle,
@@ -111,6 +119,73 @@ function GaragePageContent() {
     if (normalized.includes("complet")) return t.garage.bookingStatusCompleted;
     if (normalized.includes("cancel")) return t.garage.bookingStatusCancelled;
     return t.garage.bookingStatusPending;
+  }
+
+  const loadOrders = useCallback(() => {
+    setOrdersLoading(true);
+    setOrdersError(null);
+    setOrdersReloadKey((prev) => prev + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== "orders") return;
+    let cancelled = false;
+
+    apiClient
+      .get<OrderResponseDto[]>("/orders")
+      .then((data) => {
+        if (cancelled) return;
+        setOrders(Array.isArray(data) ? data : []);
+        setOrdersError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setOrdersError(
+          err instanceof ApiError
+            ? err.message
+            : locale === "ar"
+              ? "تعذّر تحميل الطلبات حالياً."
+              : "Could not load your orders right now."
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setOrdersLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, activeTab, ordersReloadKey, locale]);
+
+  async function handleCancelOrder(orderId: string) {
+    setCancellingOrderId(orderId);
+    try {
+      await apiClient.put(`/orders/${encodeURIComponent(orderId)}/cancel`);
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.orderId === orderId ? { ...o, fulfillmentStatus: "CANCELLED" } : o
+        )
+      );
+      showToast(t.garage.orderCancelledToast);
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : locale === "ar"
+            ? "لا يمكن إلغاء الطلب في حالته الحالية."
+            : "Order cannot be cancelled in its current status."
+      );
+    } finally {
+      setCancellingOrderId(null);
+    }
+  }
+
+  function getOrderStatusLabel(status: string): string {
+    const upper = status.toUpperCase();
+    if (upper.includes("PROCESS")) return t.garage.orderStatusProcessing;
+    if (upper.includes("DELIVER") || upper.includes("COMPLET")) return t.garage.orderStatusDelivered;
+    if (upper.includes("CANCEL")) return t.garage.orderStatusCancelled;
+    return t.garage.orderStatusPending;
   }
 
   function showToast(msg: string) {
@@ -207,27 +282,26 @@ function GaragePageContent() {
         {/* Guest State */}
         {!isAuthenticated ? (
           <div
-            className="mx-auto mt-14 max-w-lg rounded-[16px] border border-white/10 p-8 text-center sm:p-10"
+            className="mx-auto mt-14 max-w-md rounded-[14px] border border-white/10 px-7 py-9 text-center space-y-5"
             style={{ backgroundColor: "#141418" }}
           >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] border border-white/12 bg-white/5 text-[#FEFEFE]">
-              <Car className="h-6 w-6" strokeWidth={1.75} />
+            <div className="space-y-2">
+              <h2 className="text-lg font-bold text-[#FEFEFE]">{t.garage.guestTitle}</h2>
+              <p className="text-sm leading-relaxed text-[#9E9EA8]">
+                {t.garage.guestSubtitle}
+              </p>
             </div>
-            <h2 className="mt-5 text-xl font-bold text-[#FEFEFE]">{t.garage.guestTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#9E9EA8]">
-              {t.garage.guestSubtitle}
-            </p>
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="flex flex-col justify-center gap-2.5 sm:flex-row pt-1">
               <Link
                 href="/login"
-                className="pressable inline-flex items-center justify-center rounded-[8px] px-6 py-3 text-sm font-bold text-[#FEFEFE] hover:brightness-110"
+                className="pressable inline-flex items-center justify-center rounded-[8px] px-6 py-2.5 text-sm font-bold text-[#FEFEFE] hover:brightness-110"
                 style={{ backgroundColor: "#B51219" }}
               >
                 {t.garage.guestLoginCta}
               </Link>
               <Link
                 href="/signup"
-                className="pressable inline-flex items-center justify-center rounded-[8px] border border-white/15 px-6 py-3 text-sm font-semibold text-[#FEFEFE] hover:border-white/40"
+                className="pressable inline-flex items-center justify-center rounded-[8px] border border-white/15 px-6 py-2.5 text-sm font-semibold text-[#FEFEFE] hover:border-white/40"
               >
                 {t.garage.guestSignupCta}
               </Link>
@@ -271,9 +345,163 @@ function GaragePageContent() {
                 <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{t.garage.tabBookings}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("orders");
+                  setShowAddForm(false);
+                  setOrdersLoading(true);
+                  setOrdersError(null);
+                }}
+                className="pressable inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-xs font-bold cursor-pointer"
+                style={
+                  activeTab === "orders"
+                    ? { backgroundColor: "#FEFEFE", color: "#0B0B0D" }
+                    : { color: "#9E9EA8" }
+                }
+              >
+                <Package className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>{t.garage.tabOrders}</span>
+              </button>
             </div>
 
-            {activeTab === "bookings" ? (
+            {activeTab === "orders" ? (
+              ordersLoading ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {[1, 2].map((i) => (
+                    <Skeleton key={i} className="h-44 rounded-[12px]" />
+                  ))}
+                </div>
+              ) : ordersError ? (
+                <div
+                  className="flex flex-col items-center justify-center rounded-[12px] border border-white/10 p-8 text-center space-y-3"
+                  style={{ backgroundColor: "#141418" }}
+                >
+                  <AlertCircle className="h-6 w-6 text-[#FF6B6B]" strokeWidth={1.75} />
+                  <p className="text-sm text-[#FEFEFE]">{ordersError}</p>
+                  <button
+                    type="button"
+                    onClick={loadOrders}
+                    className="pressable inline-flex items-center gap-1.5 rounded-[8px] border border-white/15 px-4 py-2 text-xs font-semibold text-[#FEFEFE] cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{t.garage.retryBtn}</span>
+                  </button>
+                </div>
+              ) : orders.length === 0 ? (
+                <div
+                  className="mx-auto max-w-lg rounded-[16px] border border-white/10 p-8 text-center space-y-3"
+                  style={{ backgroundColor: "#141418" }}
+                >
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] border border-white/12 bg-white/5 text-[#FEFEFE]">
+                    <Package className="h-6 w-6" strokeWidth={1.75} />
+                  </div>
+                  <h2 className="text-lg font-bold text-[#FEFEFE]">
+                    {t.garage.ordersEmptyTitle}
+                  </h2>
+                  <p className="text-sm text-[#9E9EA8]">{t.garage.ordersEmptySubtitle}</p>
+                  <Link
+                    href="/parts"
+                    className="pressable mt-2 inline-flex items-center justify-center rounded-[8px] px-5 py-2.5 text-xs font-bold text-[#FEFEFE]"
+                    style={{ backgroundColor: "#B51219" }}
+                  >
+                    {t.garage.browsePartsCta}
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {orders.map((order) => {
+                    const statusUpper = order.fulfillmentStatus.toUpperCase();
+                    const canCancel =
+                      !statusUpper.includes("CANCEL") &&
+                      !statusUpper.includes("DELIVER") &&
+                      !statusUpper.includes("SHIP");
+                    const isCancelling = cancellingOrderId === order.orderId;
+
+                    return (
+                      <div
+                        key={order.orderId}
+                        className="flex flex-col justify-between rounded-[12px] border border-white/10 p-5 space-y-4"
+                        style={{ backgroundColor: "#141418" }}
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <p className="font-mono text-sm font-bold text-[#FEFEFE]">
+                                {order.orderNumber}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#9E9EA8] tabular-nums">
+                                {new Date(order.createdAt).toLocaleString(
+                                  locale === "ar" ? "ar-EG" : "en-US",
+                                  { dateStyle: "medium", timeStyle: "short" }
+                                )}
+                              </p>
+                            </div>
+                            <span
+                              className="rounded-[6px] border px-2.5 py-1 text-[11px] font-semibold"
+                              style={
+                                statusUpper.includes("PROCESS") || statusUpper.includes("DELIVER")
+                                  ? {
+                                      backgroundColor: "rgba(34, 197, 94, 0.12)",
+                                      borderColor: "rgba(34, 197, 94, 0.35)",
+                                      color: "#22C55E",
+                                    }
+                                  : statusUpper.includes("CANCEL")
+                                    ? {
+                                        backgroundColor: "rgba(255, 107, 107, 0.1)",
+                                        borderColor: "rgba(255, 107, 107, 0.3)",
+                                        color: "#FF6B6B",
+                                      }
+                                    : {
+                                        backgroundColor: "rgba(255,255,255,0.06)",
+                                        borderColor: "rgba(255,255,255,0.15)",
+                                        color: "#FEFEFE",
+                                      }
+                              }
+                            >
+                              {getOrderStatusLabel(order.fulfillmentStatus)}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1.5 border-t border-white/8 pt-3 text-xs">
+                            {order.items.map((item) => (
+                              <div
+                                key={`${order.orderId}-${item.productId}`}
+                                className="flex items-center justify-between gap-2 text-[#9E9EA8]"
+                              >
+                                <span dir="auto" className="truncate text-[#FEFEFE]/90">
+                                  {item.quantity}× {item.productName}
+                                </span>
+                                <span className="shrink-0 tabular-nums">
+                                  {item.totalPriceEGP.toLocaleString()} {t.sections.egp}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 border-t border-white/8 pt-3">
+                          <span className="text-sm font-black tabular-nums text-[#FEFEFE]">
+                            {order.totalAmountEGP.toLocaleString()} {t.sections.egp}
+                          </span>
+
+                          {canCancel && (
+                            <button
+                              type="button"
+                              disabled={isCancelling}
+                              onClick={() => void handleCancelOrder(order.orderId)}
+                              className="pressable rounded-[6px] border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#9E9EA8] hover:border-[#FF6B6B]/50 hover:text-[#FF6B6B] disabled:opacity-50 cursor-pointer"
+                            >
+                              {isCancelling ? t.garage.cancellingOrder : t.garage.cancelOrderBtn}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : activeTab === "bookings" ? (
               bookingsLoading ? (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {[1, 2].map((i) => (

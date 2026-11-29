@@ -143,6 +143,104 @@ export interface Dictionary {
     bookingStatusConfirmed: string;
     bookingStatusCompleted: string;
     bookingStatusCancelled: string;
+    tabOrders: string;
+    ordersEmptyTitle: string;
+    ordersEmptySubtitle: string;
+    browsePartsCta: string;
+    cancelOrderBtn: string;
+    cancellingOrder: string;
+    orderCancelledToast: string;
+    orderStatusProcessing: string;
+    orderStatusPending: string;
+    orderStatusDelivered: string;
+    orderStatusCancelled: string;
+  };
+  parts: {
+    pageTitle: string;
+    pageSubtitle: string;
+    searchPlaceholder: string;
+    allCategories: string;
+    allBrands: string;
+    sortNewest: string;
+    sortPriceAsc: string;
+    sortPriceDesc: string;
+    inStock: string;
+    outOfStock: string;
+    addToCart: string;
+    addedToCartToast: string;
+    viewDetails: string;
+    resultsCount: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    resetFilters: string;
+    backToParts: string;
+    compatibleVehiclesTitle: string;
+    fitmentCheckerTitle: string;
+    fitmentCheckerSubtitle: string;
+    fitmentMakeLabel: string;
+    fitmentModelLabel: string;
+    fitmentYearLabel: string;
+    fitmentVinLabel: string;
+    fitmentCheckBtn: string;
+    fitmentChecking: string;
+    fitmentCompatibleBadge: string;
+    fitmentIncompatibleBadge: string;
+    fitmentConfidenceLabel: string;
+    fitmentMatchedByLabel: string;
+    fitmentActiveCarAuto: string;
+    quantityLabel: string;
+  };
+  cart: {
+    title: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    browsePartsCta: string;
+    subtotal: string;
+    clearCart: string;
+    remove: string;
+    checkoutCta: string;
+  };
+  checkout: {
+    pageTitle: string;
+    pageSubtitle: string;
+    guestTitle: string;
+    guestSubtitle: string;
+    guestLoginCta: string;
+    emptyCartTitle: string;
+    emptyCartCta: string;
+    deliveryMethodTitle: string;
+    directDeliveryTitle: string;
+    directDeliveryDesc: string;
+    workshopInstallTitle: string;
+    workshopInstallDesc: string;
+    shippingAddressTitle: string;
+    fullNameLabel: string;
+    phoneLabel: string;
+    streetLabel: string;
+    areaLabel: string;
+    workshopSelectTitle: string;
+    workshopSelectLabel: string;
+    installDateLabel: string;
+    installTimeLabel: string;
+    paymentTitle: string;
+    testCardNotice: string;
+    cardHolderLabel: string;
+    cardNumberLabel: string;
+    expiryLabel: string;
+    cvcLabel: string;
+    fillTestCardBtn: string;
+    orderSummaryTitle: string;
+    subtotalLabel: string;
+    deliveryFeeLabel: string;
+    totalLabel: string;
+    payNowBtn: string;
+    processingPayment: string;
+    successTitle: string;
+    successSubtitle: string;
+    orderNumberLabel: string;
+    paymentStatusPaid: string;
+    viewMyOrdersBtn: string;
+    continueShoppingBtn: string;
   };
   workshops: {
     pageTitle: string;
@@ -367,6 +465,107 @@ export const dictionaries: Record<Locale, Dictionary> = {
       bookingStatusConfirmed: "Confirmed",
       bookingStatusCompleted: "Completed",
       bookingStatusCancelled: "Cancelled",
+      tabOrders: "My Orders",
+      ordersEmptyTitle: "No spare parts orders yet",
+      ordersEmptySubtitle:
+        "Order genuine compatible spare parts for home delivery or direct workshop installation.",
+      browsePartsCta: "Browse spare parts",
+      cancelOrderBtn: "Cancel order",
+      cancellingOrder: "Cancelling...",
+      orderCancelledToast: "Order cancelled",
+      orderStatusProcessing: "Paid · Processing",
+      orderStatusPending: "Pending payment",
+      orderStatusDelivered: "Delivered",
+      orderStatusCancelled: "Cancelled",
+    },
+    parts: {
+      pageTitle: "Genuine Spare Parts",
+      pageSubtitle: "Guaranteed-fit OEM parts with direct home delivery or workshop installation",
+      searchPlaceholder: "Search part name, brand, or category...",
+      allCategories: "All Categories",
+      allBrands: "All Brands",
+      sortNewest: "Featured",
+      sortPriceAsc: "Price: Low to High",
+      sortPriceDesc: "Price: High to Low",
+      inStock: "In stock",
+      outOfStock: "Out of stock",
+      addToCart: "Add to cart",
+      addedToCartToast: "Added to cart",
+      viewDetails: "Check fitment & details",
+      resultsCount: "parts",
+      emptyTitle: "No spare parts match your filters",
+      emptySubtitle: "Try clearing the search or choosing another category or brand.",
+      resetFilters: "Reset filters",
+      backToParts: "All spare parts",
+      compatibleVehiclesTitle: "Verified Compatible Vehicles",
+      fitmentCheckerTitle: "Live Vehicle Fitment Check",
+      fitmentCheckerSubtitle:
+        "Verify exact compatibility against our backend fitment engine before you buy.",
+      fitmentMakeLabel: "Make",
+      fitmentModelLabel: "Model",
+      fitmentYearLabel: "Year",
+      fitmentVinLabel: "VIN (optional)",
+      fitmentCheckBtn: "Check fitment",
+      fitmentChecking: "Checking...",
+      fitmentCompatibleBadge: "Guaranteed fit for your vehicle",
+      fitmentIncompatibleBadge: "Not compatible with this vehicle",
+      fitmentConfidenceLabel: "Confidence",
+      fitmentMatchedByLabel: "Matched by",
+      fitmentActiveCarAuto: "Auto-checked with your active garage car:",
+      quantityLabel: "Quantity",
+    },
+    cart: {
+      title: "Shopping Cart",
+      emptyTitle: "Your cart is empty",
+      emptySubtitle: "Add genuine spare parts to check out for delivery or workshop installation.",
+      browsePartsCta: "Shop spare parts",
+      subtotal: "Subtotal",
+      clearCart: "Clear cart",
+      remove: "Remove",
+      checkoutCta: "Proceed to checkout",
+    },
+    checkout: {
+      pageTitle: "Checkout",
+      pageSubtitle: "6th of October & Sheikh Zayed delivery or partner workshop installation",
+      guestTitle: "Sign in to complete your order",
+      guestSubtitle: "Your order, invoice, and payment receipt are saved to your account.",
+      guestLoginCta: "Sign in to checkout",
+      emptyCartTitle: "Your cart is currently empty",
+      emptyCartCta: "Browse spare parts",
+      deliveryMethodTitle: "1. Delivery & Installation",
+      directDeliveryTitle: "Direct Home Delivery",
+      directDeliveryDesc: "Delivered to your address in 6th of October or Sheikh Zayed",
+      workshopInstallTitle: "Ship to Workshop + Installation",
+      workshopInstallDesc: "We ship the part straight to a certified partner workshop",
+      shippingAddressTitle: "Delivery Address",
+      fullNameLabel: "Recipient name",
+      phoneLabel: "Phone number",
+      streetLabel: "Street & building",
+      areaLabel: "Area",
+      workshopSelectTitle: "Choose Partner Workshop",
+      workshopSelectLabel: "Certified workshop",
+      installDateLabel: "Installation date",
+      installTimeLabel: "Preferred time",
+      paymentTitle: "2. Card Payment",
+      testCardNotice: "Encrypted card checkout powered by Stripe.",
+      cardHolderLabel: "Cardholder name",
+      cardNumberLabel: "Card number",
+      expiryLabel: "Expiry (MM/YY)",
+      cvcLabel: "CVC",
+      fillTestCardBtn: "Use saved card",
+      orderSummaryTitle: "Order Summary",
+      subtotalLabel: "Subtotal",
+      deliveryFeeLabel: "Delivery fee",
+      totalLabel: "Total",
+      payNowBtn: "Pay & place order",
+      processingPayment: "Processing payment...",
+      successTitle: "Payment confirmed & order placed",
+      successSubtitle:
+        "Your order is now processing and you can track fulfillment anytime from My Garage.",
+      orderNumberLabel: "Order #",
+      paymentStatusPaid: "Paid by card",
+      viewMyOrdersBtn: "View my orders",
+      continueShoppingBtn: "Continue shopping",
     },
     workshops: {
       pageTitle: "Certified Workshops",
@@ -563,10 +762,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       setActiveBtn: "تحديد كنشطة",
       emptyTitle: "جراجك لسه فاضي",
       emptySubtitle: "أضف أول عربية ليك عشان تشوف قطع الغيار المتوافقة معاها بالملّي.",
-      guestTitle: "سجّل دخولك عشان تفتح جراجك",
-      guestSubtitle: "احفظ بيانات عربيتك مرة واحدة واستمتع بتوافق تلقائي لقطع الغيار وحجز أسرع للورش.",
+      guestTitle: "سجّل دخولك لفتح جراجك",
+      guestSubtitle: "احفظ عربيتك لمتابعة الصيانة وقطع الغيار المتوافقة.",
       guestLoginCta: "تسجيل الدخول",
-      guestSignupCta: "إنشاء حساب جديد",
+      guestSignupCta: "حساب جديد",
       formTitle: "إضافة سيارة جديدة",
       makeLabel: "الماركة",
       modelLabel: "الموديل",
@@ -593,6 +792,106 @@ export const dictionaries: Record<Locale, Dictionary> = {
       bookingStatusConfirmed: "مؤكد",
       bookingStatusCompleted: "مكتمل",
       bookingStatusCancelled: "ملغي",
+      tabOrders: "طلباتي",
+      ordersEmptyTitle: "مفيش طلبات قطع غيار لسه",
+      ordersEmptySubtitle:
+        "اطلب قطع غيار أصلية متوافقة مع عربيتك مع توصيل للبيت أو تركيب مباشر في ورشة معتمدة.",
+      browsePartsCta: "تصفح قطع الغيار",
+      cancelOrderBtn: "إلغاء الطلب",
+      cancellingOrder: "جاري الإلغاء...",
+      orderCancelledToast: "تم إلغاء الطلب",
+      orderStatusProcessing: "مدفوع · جاري التجهيز",
+      orderStatusPending: "بانتظار الدفع",
+      orderStatusDelivered: "تم التسليم",
+      orderStatusCancelled: "ملغي",
+    },
+    parts: {
+      pageTitle: "قطع غيار أصلية",
+      pageSubtitle: "قطع معتمدة مضمونة التوافق مع توصيل مباشر أو تركيب في ورشة",
+      searchPlaceholder: "ابحث باسم القطعة أو الماركة...",
+      allCategories: "كل الأقسام",
+      allBrands: "كل الماركات",
+      sortNewest: "المميزة",
+      sortPriceAsc: "السعر: من الأقل للأعلى",
+      sortPriceDesc: "السعر: من الأعلى للأقل",
+      inStock: "متوفر",
+      outOfStock: "غير متوفر",
+      addToCart: "أضف للسلة",
+      addedToCartToast: "تمت الإضافة للسلة",
+      viewDetails: "فحص التوافق والتفاصيل",
+      resultsCount: "قطعة",
+      emptyTitle: "مفيش قطع مطابقة للبحث ده",
+      emptySubtitle: "جرب تمسح البحث أو تختار قسم أو ماركة تانية.",
+      resetFilters: "إعادة ضبط الفلاتر",
+      backToParts: "كل قطع الغيار",
+      compatibleVehiclesTitle: "السيارات المتوافقة المعتمدة",
+      fitmentCheckerTitle: "فحص التوافق الفوري لعربيتك",
+      fitmentCheckerSubtitle:
+        "اتأكد من توافق القطعة مع عربيتك عبر محرك التوافق قبل الشراء.",
+      fitmentMakeLabel: "الماركة",
+      fitmentModelLabel: "الموديل",
+      fitmentYearLabel: "سنة الصنع",
+      fitmentVinLabel: "رقم الشاسيه VIN (اختياري)",
+      fitmentCheckBtn: "افحص التوافق",
+      fitmentChecking: "جاري الفحص...",
+      fitmentCompatibleBadge: "متوافقة 100% مع عربيتك",
+      fitmentIncompatibleBadge: "غير متوافقة مع السيارة المحددة",
+      fitmentConfidenceLabel: "نسبة الثقة",
+      fitmentMatchedByLabel: "طريقة المطابقة",
+      fitmentActiveCarAuto: "تم الفحص تلقائيًا بعربيتك النشطة في الجراج:",
+      quantityLabel: "الكمية",
+    },
+    cart: {
+      title: "سلة المشتريات",
+      emptyTitle: "سلتك فاضية حالياً",
+      emptySubtitle: "أضف قطع الغيار المناسبة لعربيتك واطلبها للبيت أو للورشة مباشرة.",
+      browsePartsCta: "تصفح قطع الغيار",
+      subtotal: "المجموع الفرعي",
+      clearCart: "تفريغ السلة",
+      remove: "حذف",
+      checkoutCta: "إتمام الطلب والدفع",
+    },
+    checkout: {
+      pageTitle: "إتمام الطلب والدفع",
+      pageSubtitle: "توصيل داخل 6 أكتوبر والشيخ زايد أو شحن وتركيب في ورشة معتمدة",
+      guestTitle: "سجّل دخولك لإتمام الطلب",
+      guestSubtitle: "يتم ربط طلبك وفاتورتك بحسابك لمتابعة الشحن والتركيب.",
+      guestLoginCta: "تسجيل الدخول للمتابعة",
+      emptyCartTitle: "سلتك فاضية حالياً",
+      emptyCartCta: "تصفح قطع الغيار",
+      deliveryMethodTitle: "1. طريقة الاستلام والتركيب",
+      directDeliveryTitle: "توصيل مباشر للمنزل",
+      directDeliveryDesc: "توصيل سريع لعنوانك في مدينة 6 أكتوبر أو الشيخ زايد",
+      workshopInstallTitle: "شحن لورشة معتمدة + تركيب",
+      workshopInstallDesc: "بنبعت القطعة مباشرة للورشة اللي تختارها في ميعادك",
+      shippingAddressTitle: "عنوان التوصيل",
+      fullNameLabel: "اسم المستلم",
+      phoneLabel: "رقم الموبايل",
+      streetLabel: "الشارع ورقم العمارة",
+      areaLabel: "المنطقة",
+      workshopSelectTitle: "اختر الورشة المعتمدة",
+      workshopSelectLabel: "الورشة",
+      installDateLabel: "تاريخ التركيب",
+      installTimeLabel: "الميعاد المفضل",
+      paymentTitle: "2. الدفع بالكارت",
+      testCardNotice: "دفع إلكتروني مشفّر وآمن عبر Stripe.",
+      cardHolderLabel: "الاسم على الكارت",
+      cardNumberLabel: "رقم الكارت",
+      expiryLabel: "تاريخ الانتهاء (MM/YY)",
+      cvcLabel: "CVC",
+      fillTestCardBtn: "كارت محفوظ",
+      orderSummaryTitle: "ملخص الطلب",
+      subtotalLabel: "المجموع الفرعي",
+      deliveryFeeLabel: "مصاريف التوصيل",
+      totalLabel: "الإجمالي",
+      payNowBtn: "ادفع وأكّد الطلب",
+      processingPayment: "جاري تأكيد الدفع...",
+      successTitle: "تم تأكيد الدفع وتسجيل طلبك",
+      successSubtitle: "طلبك الآن قيد التجهيز وتقدر تتابعه في أي وقت من جراجي.",
+      orderNumberLabel: "رقم الطلب",
+      paymentStatusPaid: "مدفوع بالكارت",
+      viewMyOrdersBtn: "عرض طلباتي",
+      continueShoppingBtn: "متابعة التسوق",
     },
     workshops: {
       pageTitle: "الورش المعتمدة",

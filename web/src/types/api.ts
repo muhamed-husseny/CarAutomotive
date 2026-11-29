@@ -182,6 +182,138 @@ export interface PaginationResponse<T> {
   data: T[];
 }
 
+/** Mirrors CarAutomotive.Application.Dtos.BrandDto */
+export interface BrandDto {
+  id: number;
+  name: string;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.CategoryDto */
+export interface CategoryDto {
+  id: number;
+  name: string;
+  description?: string | null;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.FitmentCheckRequestDto */
+export interface FitmentCheckRequestDto {
+  productId: string;
+  vehicle: {
+    make: string;
+    model: string;
+    year: number;
+    vin?: string;
+    outerDiameterMM?: number;
+  };
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.FitmentResultDto */
+export interface FitmentResultDto {
+  isCompatible: boolean;
+  confidenceScore: number;
+  matchedBy: string;
+  details: {
+    vinMatched: boolean;
+    makeTagMatched: boolean;
+    metricToleranceCheck: string;
+    reason?: string | null;
+  };
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.Cart.CartItemDto */
+export interface CartItemDto {
+  productId: string;
+  productName: string;
+  imageUrl?: string | null;
+  price: number;
+  categoryName: string;
+  quantity: number;
+  totalPrice: number;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.Cart.CartDto */
+export interface CartDto {
+  id: string;
+  items: CartItemDto[];
+  totalQuantity: number;
+  totalPrice: number;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.AddToCartDto */
+export interface AddToCartDto {
+  productId: string;
+  quantity: number;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.Cart.UpdateCartItemDto */
+export interface UpdateCartItemDto {
+  productId: string;
+  newQuantity: number;
+}
+
+export type OrderDeliveryType = "DIRECT_DELIVERY" | "WORKSHOP_INSTALLATION";
+
+/** Mirrors CarAutomotive.Core.DTOs.OrderShippingAddressDto */
+export interface OrderShippingAddressDto {
+  street: string;
+  city: string;
+  governorate: string;
+  fullName?: string;
+  phoneNumber?: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.CreateOrderDto */
+export interface CreateOrderDto {
+  deliveryType: OrderDeliveryType;
+  partnerWorkshopId?: string;
+  scheduledInstallationTime?: string;
+  shippingAddress?: OrderShippingAddressDto;
+  items: Array<{
+    productId: string;
+    quantity: number;
+  }>;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.OrderItemResponseDto */
+export interface OrderItemResponseDto {
+  productId: string;
+  productName: string;
+  imageUrl?: string | null;
+  unitPriceEGP: number;
+  quantity: number;
+  totalPriceEGP: number;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.OrderResponseDto */
+export interface OrderResponseDto {
+  orderId: string;
+  orderNumber: string;
+  fulfillmentStatus: string;
+  subtotalEGP: number;
+  deliveryFeeEGP: number;
+  platformFeeEGP: number;
+  totalAmountEGP: number;
+  createdAt: string;
+  deliveryType: string;
+  partnerWorkshopId?: string | null;
+  scheduledInstallationTime?: string | null;
+  items: OrderItemResponseDto[];
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.PaymentIntentResponseDto */
+export interface PaymentIntentResponseDto {
+  clientSecret: string;
+  paymentIntentId: string;
+}
+
+/** Mirrors PaymentsController.ConfirmTestPayment response */
+export interface ConfirmTestPaymentResponse {
+  orderId: string;
+  paymentIntentId: string;
+  status: string;
+  fulfillmentStatus: string;
+}
+
 /** Mirrors CarAutomotive.Core.Errors.ApiResponse & ApiValidationErrorResponse */
 export interface ApiErrorPayload {
   statusCode: number;

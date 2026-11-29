@@ -17,36 +17,29 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { KarkitLogo } from "@/components/ui/KarkitLogo";
 import type { UserRole } from "@/types/api";
 
 export function Navbar() {
   const { locale, t, toggleLocale } = useLanguage();
   const { session, isAuthenticated, logout } = useAuth();
+  const { totalQuantity, openDrawer } = useCart();
   const router = useRouter();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
 
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleCartEvent(event: Event) {
-      const custom = event as CustomEvent<{ count: number }>;
-      if (typeof custom.detail?.count === "number") {
-        setCartCount(custom.detail.count);
-      }
-    }
     function handleOutsideClick(event: MouseEvent) {
       if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
         setAccountMenuOpen(false);
       }
     }
-    window.addEventListener("karkit-cart-updated", handleCartEvent);
     document.addEventListener("mousedown", handleOutsideClick);
     return () => {
-      window.removeEventListener("karkit-cart-updated", handleCartEvent);
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
@@ -149,21 +142,22 @@ export function Navbar() {
               {t.nav.switchLang}
             </button>
 
-            <Link
-              href="/parts"
+            <button
+              type="button"
+              onClick={openDrawer}
               aria-label={t.nav.cart}
-              className="pressable relative inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[#FEFEFE] hover:bg-white/10"
+              className="pressable relative inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[#FEFEFE] hover:bg-white/10 cursor-pointer"
             >
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              {cartCount > 0 && (
+              {totalQuantity > 0 && (
                 <span
                   className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-[4px] px-1 text-[10px] font-bold tabular-nums"
                   style={{ backgroundColor: "#FEFEFE", color: "#0B0B0D" }}
                 >
-                  {cartCount}
+                  {totalQuantity}
                 </span>
               )}
-            </Link>
+            </button>
 
             {isAuthenticated && session && roleMeta ? (
               <div className="relative hidden sm:block" ref={accountRef}>

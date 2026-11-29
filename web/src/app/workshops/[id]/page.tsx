@@ -62,9 +62,23 @@ function WorkshopDetailContent() {
   const { isAuthenticated } = useAuth();
   const { activeVehicle } = useGarage();
 
-  const [workshop, setWorkshop] = useState<WorkshopViewModel | null>(null);
-  const [reviews, setReviews] = useState<ReviewDto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedWorkshop = (() => {
+    const direct = apiClient.peekCache<MechanicProfileDto>(`/mechanics/${workshopId}`, false);
+    if (direct) return mapApiMechanicToViewModel(direct, 0);
+    const list = apiClient.peekCache<MechanicProfileDto[]>("/mechanics", false);
+    if (Array.isArray(list)) {
+      const idx = list.findIndex((m) => m.id === workshopId);
+      if (idx >= 0) return mapApiMechanicToViewModel(list[idx], idx);
+    }
+    return null;
+  })();
+
+  const [workshop, setWorkshop] = useState<WorkshopViewModel | null>(() => cachedWorkshop);
+  const [reviews, setReviews] = useState<ReviewDto[]>(() => {
+    const cached = apiClient.peekCache<ReviewDto[]>(`/reviews/mechanic/${workshopId}`, false);
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [loading, setLoading] = useState(() => !cachedWorkshop);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
 

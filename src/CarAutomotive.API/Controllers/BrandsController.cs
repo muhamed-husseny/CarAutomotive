@@ -1,4 +1,6 @@
-﻿namespace CarAutomotive.API.Controllers
+﻿using Microsoft.AspNetCore.OutputCaching;
+
+namespace CarAutomotive.API.Controllers
 {
     public class BrandsController : BaseApiController
     {
@@ -10,6 +12,7 @@
         }
 
         [HttpGet]
+        [OutputCache(PolicyName = "Cache5Mins")]
         public async Task<ActionResult<IReadOnlyList<BrandDto>>> GetBrands()
         {
             var brands = await _brandService.GetBrandsAsync();

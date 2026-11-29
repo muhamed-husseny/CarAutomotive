@@ -37,6 +37,52 @@ namespace CarAutomotive.API.Controllers
             }
         }
 
+        // POST: /api/v1/payments/{orderId}/confirm-test
+        // Completes test-card checkout in Development or simulation mode and writes real WalletLedger splits.
+        [Authorize]
+        [HttpPost("{orderId:guid}/confirm-test")]
+        public async Task<ActionResult> ConfirmTestPayment(Guid orderId)
+        {
+            var isDev = string.Equals(
+                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Development",
+                StringComparison.OrdinalIgnoreCase);
+
+            var stripeKey = _config["StripeSettings:SecretKey"] ?? _config["Stripe:SecretKey"];
+            var isTestOrSimStripe = string.IsNullOrWhiteSpace(stripeKey) || stripeKey.StartsWith("sk_test_", StringComparison.OrdinalIgnoreCase);
+
+            if (!isDev && !isTestOrSimStripe)
+            {
+                return BadRequest(new { message = "Test payment confirmation is disabled in live mode." });
+            }
+
+            try
+            {
+                var intent = await _paymentService.CreateOrUpdatePaymentIntentAsync(orderId);
+                var succeeded = await _paymentService.HandlePaymentSuccessWebhookAsync(intent.PaymentIntentId);
+                if (!succeeded)
+                {
+                    return BadRequest(new { message = "Could not confirm payment for this order." });
+                }
+
+                return Ok(new
+                {
+                    orderId,
+                    paymentIntentId = intent.PaymentIntentId,
+                    status = "Succeeded",
+                    fulfillmentStatus = "PROCESSING"
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         // POST: /api/v1/payments/webhook
         [AllowAnonymous]
         [HttpPost("webhook")] 
