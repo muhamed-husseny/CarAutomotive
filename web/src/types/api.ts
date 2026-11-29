@@ -314,6 +314,106 @@ export interface ConfirmTestPaymentResponse {
   fulfillmentStatus: string;
 }
 
+/** Mirrors CarAutomotive.Core.DTOs.InvoicePartDto */
+export interface InvoicePartDto {
+  name: string;
+  price: number;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.InvoiceSummaryDto */
+export interface InvoiceSummaryDto {
+  id: string;
+  laborTotalEgp: number;
+  partsTotalEgp: number;
+  totalAmountEgp: number;
+  isPaid: boolean;
+  parts: InvoicePartDto[];
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.MechanicBookingDto */
+export interface MechanicBookingDto {
+  id: string;
+  clientUserId: string;
+  clientName: string;
+  vehicle: string;
+  serviceType: string;
+  scheduledAt: string;
+  status: string;
+  invoice?: InvoiceSummaryDto | null;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.UpdateBookingStatusDto */
+export interface UpdateBookingStatusDto {
+  status: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.CreateInvoiceDto */
+export interface CreateInvoiceDto {
+  laborTotal: number;
+  parts: InvoicePartDto[];
+  isPaid: boolean;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.MerchantOrderItemDto */
+export interface MerchantOrderItemDto {
+  productId: string;
+  productName: string;
+  imageUrl?: string | null;
+  unitPriceEGP: number;
+  quantity: number;
+  totalPriceEGP: number;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.MerchantOrderDto */
+export interface MerchantOrderDto {
+  orderId: string;
+  orderNumber: string;
+  fulfillmentStatus: string;
+  createdAt: string;
+  deliveryType: string;
+  partnerWorkshopId?: string | null;
+  scheduledInstallationTime?: string | null;
+  merchantPayoutEGP: number;
+  shippingAddress?: OrderShippingAddressDto | null;
+  items: MerchantOrderItemDto[];
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.UpdateFulfillmentStatusDto */
+export interface UpdateFulfillmentStatusDto {
+  fulfillmentStatus: string;
+}
+
+/** Mirrors CarAutomotive.Core.DTOs.AdminDtos.UserDirectoryDto */
+export interface UserDirectoryDto {
+  accountId: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string | null;
+  role: string;
+  status: string;
+  businessName?: string | null;
+}
+
+/** Mirrors CarAutomotive.Application.Dtos.CreateProductDto & UpdateProductDto */
+export interface UpsertProductDto {
+  name: string;
+  description?: string;
+  price: number;
+  stockCount: number;
+  categoryId: number;
+  brandId: number;
+  imageUrls: string[];
+}
+
+export interface CreateCategoryDto {
+  name: string;
+  description?: string;
+}
+
+export interface CreateBrandDto {
+  name: string;
+}
+
 /** Mirrors CarAutomotive.Core.Errors.ApiResponse & ApiValidationErrorResponse */
 export interface ApiErrorPayload {
   statusCode: number;

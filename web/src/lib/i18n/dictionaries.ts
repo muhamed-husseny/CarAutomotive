@@ -310,6 +310,103 @@ export interface Dictionary {
     noNearbyInRadius: string;
     expandRadiusHint: string;
   };
+  portals: {
+    authRequiredTitle: string;
+    authRequiredSubtitle: string;
+    signInCta: string;
+    accessRestrictedTitle: string;
+    accessRestrictedSubtitle: string;
+    goToMyPortal: string;
+    backHome: string;
+    refreshBtn: string;
+    mechanic: {
+      title: string;
+      subtitle: string;
+      kpiTotal: string;
+      kpiPending: string;
+      kpiInProgress: string;
+      kpiInvoiced: string;
+      filterAll: string;
+      emptyTitle: string;
+      emptySubtitle: string;
+      statusLabel: string;
+      updateStatusToast: string;
+      invoiceBtn: string;
+      editInvoiceBtn: string;
+      invoiceModalTitle: string;
+      laborLabel: string;
+      partsSectionLabel: string;
+      addPartRowBtn: string;
+      partNamePlaceholder: string;
+      partPricePlaceholder: string;
+      markPaidLabel: string;
+      invoiceTotalLabel: string;
+      saveInvoiceBtn: string;
+      savingInvoice: string;
+      invoiceSavedToast: string;
+      paidBadge: string;
+      unpaidBadge: string;
+    };
+    merchant: {
+      title: string;
+      subtitle: string;
+      kpiTotal: string;
+      kpiProcessing: string;
+      kpiDelivered: string;
+      kpiNetPayout: string;
+      payoutNote: string;
+      filterAll: string;
+      emptyTitle: string;
+      emptySubtitle: string;
+      deliveryDirect: string;
+      deliveryWorkshop: string;
+      shipToLabel: string;
+      installAtLabel: string;
+      netPayoutLabel: string;
+      updateStatusLabel: string;
+      statusUpdatedToast: string;
+    };
+    admin: {
+      title: string;
+      subtitle: string;
+      tabUsers: string;
+      tabCatalog: string;
+      tabAdmins: string;
+      searchUsersPlaceholder: string;
+      allRoles: string;
+      colUser: string;
+      colContact: string;
+      colRole: string;
+      colBusiness: string;
+      colStatus: string;
+      prevPage: string;
+      nextPage: string;
+      pageLabel: string;
+      emptyUsers: string;
+      addProductBtn: string;
+      editProductBtn: string;
+      deleteProductBtn: string;
+      productNameLabel: string;
+      productDescLabel: string;
+      productPriceLabel: string;
+      productStockLabel: string;
+      productCategoryLabel: string;
+      productBrandLabel: string;
+      productImageUrlLabel: string;
+      saveProductBtn: string;
+      cancelBtn: string;
+      productSavedToast: string;
+      productDeletedToast: string;
+      quickCategoryTitle: string;
+      quickBrandTitle: string;
+      addCategoryBtn: string;
+      addBrandBtn: string;
+      registerAdminTitle: string;
+      registerAdminSubtitle: string;
+      registerAdminBtn: string;
+      adminCreatedToast: string;
+    };
+  };
   footer: {
     tagline: string;
     explore: string;
@@ -638,6 +735,103 @@ export const dictionaries: Record<Locale, Dictionary> = {
       noNearbyInRadius: "No available mechanics within this radius",
       expandRadiusHint: "Try expanding the search radius to 10 km or 20 km.",
     },
+    portals: {
+      authRequiredTitle: "Sign in to access this portal",
+      authRequiredSubtitle: "Use your authorized Karkit partner or admin account to continue.",
+      signInCta: "Sign in",
+      accessRestrictedTitle: "Access restricted to authorized accounts",
+      accessRestrictedSubtitle: "Your current account role does not have access to this dashboard.",
+      goToMyPortal: "Open my dashboard",
+      backHome: "Back to home",
+      refreshBtn: "Refresh",
+      mechanic: {
+        title: "Workshop Portal",
+        subtitle: "Manage incoming appointments, repair progress, and digital invoices",
+        kpiTotal: "Total bookings",
+        kpiPending: "Awaiting confirmation",
+        kpiInProgress: "Active repairs",
+        kpiInvoiced: "Invoiced total",
+        filterAll: "All",
+        emptyTitle: "No workshop bookings yet",
+        emptySubtitle: "New customer appointments for your workshop will appear here live.",
+        statusLabel: "Status",
+        updateStatusToast: "Booking status updated",
+        invoiceBtn: "Create invoice",
+        editInvoiceBtn: "Edit invoice",
+        invoiceModalTitle: "Digital repair invoice",
+        laborLabel: "Labor total (EGP)",
+        partsSectionLabel: "Parts used",
+        addPartRowBtn: "Add part",
+        partNamePlaceholder: "Part name (e.g. Front brake pads)",
+        partPricePlaceholder: "Price",
+        markPaidLabel: "Mark invoice as paid",
+        invoiceTotalLabel: "Invoice total",
+        saveInvoiceBtn: "Save invoice",
+        savingInvoice: "Saving...",
+        invoiceSavedToast: "Repair invoice saved",
+        paidBadge: "Paid",
+        unpaidBadge: "Unpaid",
+      },
+      merchant: {
+        title: "Merchant Portal",
+        subtitle: "Track spare parts orders, dispatch shipments, and view net 85% payouts",
+        kpiTotal: "Total orders",
+        kpiProcessing: "In progress",
+        kpiDelivered: "Delivered",
+        kpiNetPayout: "Net payout (85%)",
+        payoutNote: "Net payout after 15% Karkit platform commission",
+        filterAll: "All",
+        emptyTitle: "No merchant orders yet",
+        emptySubtitle: "Customer spare parts orders containing your catalog items appear here.",
+        deliveryDirect: "Direct delivery",
+        deliveryWorkshop: "Workshop installation",
+        shipToLabel: "Ship to",
+        installAtLabel: "Partner workshop",
+        netPayoutLabel: "Your net payout (85%)",
+        updateStatusLabel: "Fulfillment status",
+        statusUpdatedToast: "Order fulfillment status updated",
+      },
+      admin: {
+        title: "Admin Dashboard",
+        subtitle: "Manage platform accounts, spare parts catalog, and system administrators",
+        tabUsers: "Users Directory",
+        tabCatalog: "Catalog Management",
+        tabAdmins: "Add Administrator",
+        searchUsersPlaceholder: "Search by name, email, or business...",
+        allRoles: "All roles",
+        colUser: "Account",
+        colContact: "Contact",
+        colRole: "Role",
+        colBusiness: "Business",
+        colStatus: "Status",
+        prevPage: "Previous",
+        nextPage: "Next",
+        pageLabel: "Page",
+        emptyUsers: "No accounts match the current filter.",
+        addProductBtn: "Add spare part",
+        editProductBtn: "Edit",
+        deleteProductBtn: "Delete",
+        productNameLabel: "Part name",
+        productDescLabel: "Description",
+        productPriceLabel: "Price (EGP)",
+        productStockLabel: "Stock quantity",
+        productCategoryLabel: "Category",
+        productBrandLabel: "Brand",
+        productImageUrlLabel: "Image path or URL (optional)",
+        saveProductBtn: "Save part",
+        cancelBtn: "Cancel",
+        productSavedToast: "Catalog updated successfully",
+        productDeletedToast: "Part removed from catalog",
+        quickCategoryTitle: "Add category",
+        quickBrandTitle: "Add brand",
+        addCategoryBtn: "Add",
+        addBrandBtn: "Add",
+        registerAdminTitle: "Register new administrator",
+        registerAdminSubtitle: "Create an authorized Admin account with full catalog and directory access.",
+        registerAdminBtn: "Create admin account",
+        adminCreatedToast: "Administrator account created",
+      },
+    },
     footer: {
       tagline:
         "Certified automotive workshops and genuine spare parts built for 6th of October and Sheikh Zayed.",
@@ -963,6 +1157,103 @@ export const dictionaries: Record<Locale, Dictionary> = {
       retryLoad: "إعادة المحاولة",
       noNearbyInRadius: "لا يوجد ميكانيكي متاح داخل هذا النطاق",
       expandRadiusHint: "جرب توسّع نطاق البحث لـ 10 كم أو 20 كم.",
+    },
+    portals: {
+      authRequiredTitle: "سجّل دخولك لفتح لوحة التحكم",
+      authRequiredSubtitle: "استخدم حسابك المصرح به للمتابعة.",
+      signInCta: "تسجيل الدخول",
+      accessRestrictedTitle: "الصلاحية غير متاحة لهذا الحساب",
+      accessRestrictedSubtitle: "حسابك الحالي لا يملك صلاحية الدخول إلى هذه البوابة.",
+      goToMyPortal: "الانتقال لبوابتي",
+      backHome: "الرئيسية",
+      refreshBtn: "تحديث",
+      mechanic: {
+        title: "بوابة الورشة",
+        subtitle: "إدارة حجوزات الصيانة وحالات الإصلاح والفواتير الرقمية",
+        kpiTotal: "إجمالي الحجوزات",
+        kpiPending: "بانتظار التأكيد",
+        kpiInProgress: "قيد الإصلاح",
+        kpiInvoiced: "إجمالي الفواتير",
+        filterAll: "الكل",
+        emptyTitle: "لا توجد حجوزات للورشة حالياً",
+        emptySubtitle: "أي حجز جديد يطلبه عميل لورشتك هيظهر هنا فورًا.",
+        statusLabel: "حالة الحجز",
+        updateStatusToast: "تم تحديث حالة الحجز",
+        invoiceBtn: "إصدار فاتورة",
+        editInvoiceBtn: "تعديل الفاتورة",
+        invoiceModalTitle: "فاتورة الصيانة الرقمية",
+        laborLabel: "أجر المصنعية (ج.م)",
+        partsSectionLabel: "قطع الغيار المستخدمة",
+        addPartRowBtn: "إضافة بند",
+        partNamePlaceholder: "اسم القطعة (مثال: تيل فرامل أمامي)",
+        partPricePlaceholder: "السعر",
+        markPaidLabel: "تم تحصيل الفاتورة بالكامل",
+        invoiceTotalLabel: "إجمالي الفاتورة",
+        saveInvoiceBtn: "حفظ الفاتورة",
+        savingInvoice: "جاري الحفظ...",
+        invoiceSavedToast: "تم حفظ فاتورة الصيانة",
+        paidBadge: "مدفوعة",
+        unpaidBadge: "غير مدفوعة",
+      },
+      merchant: {
+        title: "بوابة التاجر",
+        subtitle: "متابعة طلبات قطع الغيار وحالات الشحن وصافي مستحقاتك (85%)",
+        kpiTotal: "إجمالي الطلبات",
+        kpiProcessing: "قيد التنفيذ والشحن",
+        kpiDelivered: "تم التسليم",
+        kpiNetPayout: "صافي المستحقات (85%)",
+        payoutNote: "صافي المستحقات بعد خصم عمولة منصة كاركيت 15%",
+        filterAll: "الكل",
+        emptyTitle: "لا توجد طلبات لمنتجاتك حالياً",
+        emptySubtitle: "أي طلب يحتوي على قطع غيار من متجرك هيظهر هنا تلقائيًا.",
+        deliveryDirect: "توصيل مباشر للعميل",
+        deliveryWorkshop: "شحن لورشة معتمدة + تركيب",
+        shipToLabel: "عنوان التوصيل",
+        installAtLabel: "الورشة المستلمة",
+        netPayoutLabel: "صافي مستحقاتك (85%)",
+        updateStatusLabel: "حالة التجهيز والشحن",
+        statusUpdatedToast: "تم تحديث حالة شحن الطلب",
+      },
+      admin: {
+        title: "لوحة الإدارة",
+        subtitle: "إدارة حسابات المنصة وكتالوج قطع الغيار وصلاحيات المسؤولين",
+        tabUsers: "دليل المستخدمين",
+        tabCatalog: "إدارة الكتالوج",
+        tabAdmins: "إضافة مسؤول",
+        searchUsersPlaceholder: "ابحث بالاسم أو الإيميل أو اسم النشاط...",
+        allRoles: "كل الأدوار",
+        colUser: "الحساب",
+        colContact: "التواصل",
+        colRole: "الدور",
+        colBusiness: "النشاط التجاري",
+        colStatus: "الحالة",
+        prevPage: "السابق",
+        nextPage: "التالي",
+        pageLabel: "صفحة",
+        emptyUsers: "لا توجد حسابات مطابقة للبحث.",
+        addProductBtn: "إضافة قطعة جديدة",
+        editProductBtn: "تعديل",
+        deleteProductBtn: "حذف",
+        productNameLabel: "اسم القطعة",
+        productDescLabel: "الوصف",
+        productPriceLabel: "السعر (ج.م)",
+        productStockLabel: "الكمية المتاحة",
+        productCategoryLabel: "القسم",
+        productBrandLabel: "الماركة",
+        productImageUrlLabel: "رابط أو مسار الصورة (اختياري)",
+        saveProductBtn: "حفظ القطعة",
+        cancelBtn: "إلغاء",
+        productSavedToast: "تم تحديث الكتالوج بنجاح",
+        productDeletedToast: "تم حذف القطعة من الكتالوج",
+        quickCategoryTitle: "إضافة قسم جديد",
+        quickBrandTitle: "إضافة ماركة جديدة",
+        addCategoryBtn: "إضافة",
+        addBrandBtn: "إضافة",
+        registerAdminTitle: "إنشاء حساب مسؤول جديد",
+        registerAdminSubtitle: "أضف مسؤولاً جديدًا بصلاحيات كاملة لإدارة الدليل والكتالوج.",
+        registerAdminBtn: "إنشاء حساب مسؤول",
+        adminCreatedToast: "تم إنشاء حساب المسؤول بنجاح",
+      },
     },
     footer: {
       tagline:
