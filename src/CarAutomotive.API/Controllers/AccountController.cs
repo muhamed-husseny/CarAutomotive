@@ -1,4 +1,5 @@
 ﻿using CarAutomotive.Core.Entities.Mechanic;
+using NetTopologySuite.Geometries;
 
 namespace CarAutomotive.API.Controllers
 {
@@ -67,10 +68,29 @@ namespace CarAutomotive.API.Controllers
             });
         }
 
+        private static readonly HashSet<string> AllowedPublicRoles = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "User",
+            "Mechanic",
+            "Merchant"
+        };
+
         [EnableRateLimiting("StrictPolicy")]
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto model)
         {
+            var requestedRole = string.IsNullOrWhiteSpace(model.Role) ? "User" : model.Role.Trim();
+            if (!AllowedPublicRoles.Contains(requestedRole))
+            {
+                return BadRequest(new ApiResponse(400, "Invalid role for public registration. Allowed roles: User, Mechanic, Merchant."));
+            }
+
+            var canonicalRole = requestedRole.Equals("mechanic", StringComparison.OrdinalIgnoreCase)
+                ? "Mechanic"
+                : requestedRole.Equals("merchant", StringComparison.OrdinalIgnoreCase)
+                    ? "Merchant"
+                    : "User";
+
             var user = new AppUser()
             {
                 FirstName = model.FirstName,
@@ -87,26 +107,30 @@ namespace CarAutomotive.API.Controllers
             if (!result.Succeeded) return BadRequest(result.Errors);
 
 
-            var roleResult = await _userManager.AddToRoleAsync(user, model.Role);
+            var roleResult = await _userManager.AddToRoleAsync(user, canonicalRole);
             if (!roleResult.Succeeded) return BadRequest("Failed to assign role.");
 
-            if (model.Role == "Merchant")
+            if (canonicalRole == "Merchant")
             {
                 var merchant = new Merchants
                 {
                     AppUserId = user.Id,
-                    ShopName = model.BusinessName,
+                    ShopName = string.IsNullOrWhiteSpace(model.BusinessName) ? model.DisplayName : model.BusinessName.Trim(),
+                    CommercialRegister = string.IsNullOrWhiteSpace(model.CommercialRegister) ? "PENDING" : model.CommercialRegister.Trim(),
                     Status = "PENDING VETTING"
                 };
                 _merchantRepo.Add(merchant);
                 await _unitOfWork.CompleteAsync();
             }
-            else if (model.Role == "Mechanic")
+            else if (canonicalRole == "Mechanic")
             {
                 var mechanic = new MechanicProfile
                 {
                     UserId = user.Id,
-                    Name = model.BusinessName,
+                    Name = string.IsNullOrWhiteSpace(model.BusinessName) ? model.DisplayName : model.BusinessName.Trim(),
+                    PhoneNumber = string.IsNullOrWhiteSpace(model.PhoneNumber) ? "01000000000" : model.PhoneNumber.Trim(),
+                    Address = "6th of October & Sheikh Zayed",
+                    Location = new Point(30.962, 29.995) { SRID = 4326 },
                     IsAvailable = false
                 };
                 _mechanicRepo.Add(mechanic);

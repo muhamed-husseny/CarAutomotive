@@ -239,5 +239,23 @@ namespace CarAutomotive.Tests.API
             Assert.NotEqual(HttpStatusCode.Unauthorized, response.StatusCode);
             Assert.NotEqual(HttpStatusCode.Forbidden, response.StatusCode);
         }
+
+        [Fact]
+        public async Task PublicRegister_ShouldRejectAdminRoleEscalation()
+        {
+            var client = _factory.CreateClient();
+            var response = await client.PostAsJsonAsync("/api/v1/account/register", new
+            {
+                firstName = "Sneaky",
+                lastName = "Attacker",
+                displayName = "Sneaky Admin",
+                email = $"attacker_{Guid.NewGuid():N}@test.local",
+                password = "StrongPassword123!",
+                phoneNumber = "01012345678",
+                role = "Admin"
+            });
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
     }
 }

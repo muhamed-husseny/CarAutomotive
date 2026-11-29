@@ -1,112 +1,80 @@
-# CarAutomotive Platform
+# Karkit (`كاركيت`) — CarAutomotive Full-Stack Platform
 
-[![CarAutomotive Backend CI](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml/badge.svg)](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml)
+[![Karkit Full-Stack CI](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml/badge.svg)](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml)
 
-A production-ready **.NET 8 Onion Architecture** backend for a web-first automotive marketplace and workshop platform — combining a spare-parts e-commerce store with smart vehicle fitment, interactive PostGIS workshop discovery, appointment scheduling, digital repair invoicing, and Stripe split-ledger payments.
+A production-ready full-stack hyperlocal automotive platform built for **6th of October City & Sheikh Zayed** — combining a **.NET 8 Onion Architecture API** (PostgreSQL/PostGIS, Redis + L1 fallback, Stripe split-ledger payments) with a **bilingual Arabic (RTL) / English (LTR) Next.js 16 web application** featuring live roadside workshop discovery, guaranteed vehicle fitment checks, optimistic cart & card checkout, and role-based partner dashboards.
 
-<img width="1821" height="871" alt="image" src="https://github.com/user-attachments/assets/edb5a641-110b-4e40-911b-73d4c430c7ad" />
-
-
----
-
-## Features
-
-### Authentication & Authorization
-- User Registration & Login
-- Email Verification
-- Password Reset & Change Password
-- Refresh Tokens
-- Role-Based Authorization (Customer, Mechanic, Merchant, Admin)
-
-### User & Garage Management
-- Profile Management
-- Update Personal Information
-- User Garage & Vehicle Management
-
-### Product Management & Compatibility
-- Product Catalog & Brands Management
-- Categories Management
-- Product Images Management (Supabase Storage)
-- Vehicle Compatibility Detection (Fitment Validation)
-- Search by Name and Description
-
-### Shopping Cart
-- Add Items to Cart
-- Update Cart Items
-- Remove Items from Cart
-- Clear Cart
-
-### Order Management
-- Create Orders
-- Multi-Merchant Order Splitting
-- View User & Merchant Orders
-- Cancel Orders
-- Stock Validation
-
-### Payment & Ledger Integration
-- Stripe Payment Integration
-- Split-Ledger Calculation (15% Platform Commission)
-- Verify Payments & Webhook Handling
-- Payment & Wallet Ledger History
-
-### Product Discovery & Caching
-- Filtering by Category, Brand, and Price
-- Sorting Products & Pagination
-- Distributed Redis Caching (10-min TTL) with Cache Invalidation
-- Output Caching (5-min TTL)
-
-### Mechanic Services
-- Spatial Mechanic Search by Location (PostGIS)
-- Appointment Scheduling with Conflict Validation
-- Mechanic Terminal & Repair Invoicing
-- Appointment Management
-- Ratings & Reviews
-
-### Admin Features
-- User Directory & Permission Management
-- Merchant & Mechanic Approval Workflows
-- Product & Catalog Management
+<img width="1821" height="871" alt="Karkit CarAutomotive Platform" src="https://github.com/user-attachments/assets/edb5a641-110b-4e40-911b-73d4c430c7ad" />
 
 ---
 
-## Technologies
+## System Architecture
 
-- Onion Architecture
-- ASP.NET Core Web API
-- Entity Framework Core
-- PostgreSQL & PostGIS
-- Redis & Output Caching
-- Stripe Payment Gateway
-- Supabase Storage
-- JWT Authentication
-- FluentValidation & AutoMapper
-- xUnit & Moq (Unit, Integration, and E2E Testing)
-- Docker & Docker Compose
-- Swagger & Postman
-- Repository, Unit of Work, and Specification Patterns
+```mermaid
+flowchart LR
+  Web["Next.js 16 Web App (AR RTL / EN LTR)\nLeaflet Map · SWR Cache · Optimistic Cart"]
+  API[".NET 8 Web API (/api/v1)\nJWT RBAC · Rate Limiter · OutputCache"]
+  DB[("PostgreSQL + PostGIS\nWorkshops · Orders · Fitment · Ledger")]
+  Redis[("Redis + L1 Memory Fallback\nResponse Cache & Shopping Cart")]
+  Stripe["Stripe Payments\nPaymentIntents · 15% / 85% Ledger Split"]
+
+  Web <-->|"REST JSON + Bearer JWT"| API
+  API <--> DB
+  API <--> Redis
+  API <--> Stripe
+```
 
 ---
 
-## Architecture
+## Core Capabilities
 
-The project follows Onion Architecture principles to ensure:
+### Customer & Roadside Experience (`/`, `/workshops`, `/parts`, `/checkout`, `/garage`)
+- **Hyperlocal PostGIS Workshops Map (`/workshops`):** Interactive dark OpenStreetMap Leaflet map locked strictly to **6th of October & Sheikh Zayed**, live GPS + Drop-Pin breakdown search (`GET /api/v1/mechanics/search-nearby`), distance + ETA calculation, and multi-specialty filtering (`Brakes`, `Oil & Filters`, `OBD Diagnostics`, `Suspension`, `Electrical`, `AC & Cooling`).
+- **Workshop Profile, Live Booking & Reviews (`/workshops/[id]`):** Live service menu, mini map, conflict-validated appointment booking (`POST /api/v1/appointments`), and verified customer reviews (`GET/POST /api/v1/reviews`).
+- **Spare Parts Marketplace & 2-Stage Fitment Engine (`/parts`, `/parts/[id]`):** Live catalog filtering/sorting, active garage vehicle matching, and interactive compatibility verification (`POST /api/v1/products/fitment-check`) enforcing VIN + `Compatibilities` matrix checks.
+- **Optimistic Shopping Cart & Dual-Mode Checkout (`/checkout`):** Live cart drawer wired to `CartController` with optimistic UI + automatic rollback, supporting both **Direct Delivery (October & Zayed)** and **Ship to Partner Workshop + Installation**, backed by `OrdersController` + `PaymentsController` (Stripe `PaymentIntent` + `15%` platform / `85%` merchant `WalletLedger` split).
+- **My Garage (`/garage`):** Unified customer hub for **My Vehicles** (`GET/POST /api/v1/vehicles`), **My Bookings**, and **My Orders** (with live order cancellation).
 
-- Separation of Concerns
-- Maintainability
-- Scalability
-- Testability
+### Role-Based Partner & Admin Portals (Defense-in-Depth RBAC)
+- **Workshop Portal (`/mechanic`):** Live booking lifecycle management (`PENDING` → `CONFIRMED` → `UNDER_REPAIR` → `READY_FOR_PICKUP` → `COMPLETED`) and itemized digital repair invoicing (`POST /api/v1/mechanic/bookings/{id}/invoice`).
+- **Merchant Portal (`/merchant`):** Live order fulfillment pipeline (`PROCESSING` → `DISPATCHED` → `AT_WORKSHOP` → `DELIVERED`), shipping & partner workshop details, and real-time **85% net payout** reporting.
+- **Admin Dashboard (`/admin`):** Paginated Users Directory (`GET /api/v1/admin/users-directory`), full Spare Parts / Categories / Brands catalog CRUD, and administrator onboarding (`POST /api/v1/account/register-admin`).
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Backend** | .NET 8, ASP.NET Core Web API, Onion Architecture, EF Core, Npgsql + NetTopologySuite (PostGIS), ASP.NET Identity + JWT Refresh Tokens, FluentValidation, AutoMapper, Output Caching, Hybrid Redis + L1 Memory Cache |
+| **Frontend** | Next.js 16 (App Router, Turbopack, Cache Components), React 19, TypeScript, Tailwind CSS v4, Leaflet + OpenStreetMap, Custom SWR `apiClient` + Optimistic Cart Context, Bilingual AR (RTL) / EN (LTR) |
+| **Payments & Storage** | Stripe `PaymentIntent` & Webhook Signature Verification, Supabase Storage |
+| **Testing & CI/CD** | xUnit + Moq (Unit, Integration, API Contract, RBAC/IDOR Security, Seeder Idempotency), ESLint + TypeScript + Next.js Production Build, GitHub Actions Dual-Job CI, Hardened Non-Root Docker |
 
 ---
 
 ## Project Structure
 
-- **src/**
-  - `CarAutomotive.Core` — Domain entities, enums, interfaces, specifications, shared DTOs
-  - `CarAutomotive.Application` — Application services, DTOs, AutoMapper profiles, FluentValidation validators
-  - `CarAutomotive.Infrastructure` — EF Core (`ApplicationDbContext`), PostGIS spatial queries, Redis caching, Stripe, Supabase, idempotent `DemoDataSeeder`
-  - `CarAutomotive.API` — Versioned `/api/v1/...` controllers, JWT/RBAC auth, exception middleware, rate limiting, Swagger OpenAPI
-- **tests/**
-  - `CarAutomotive.Tests` — xUnit + Moq Unit, Integration, API Contract, RBAC/IDOR Security, and Seeder Idempotency tests
+```text
+CarAutomotive/
+├── .github/workflows/ci.yml       # Parallel Backend (.NET 8 + Docker) & Web (Lint + Build) CI
+├── src/
+│   ├── CarAutomotive.Core         # Entities, enums, interfaces, specifications, DTOs
+│   ├── CarAutomotive.Application  # Application services, DTOs, AutoMapper, FluentValidation
+│   ├── CarAutomotive.Infrastructure # EF Core, PostGIS, Redis/L1 cache, Stripe, DemoDataSeeder
+│   └── CarAutomotive.API          # Versioned /api/v1 controllers, JWT RBAC, middleware, Swagger
+├── tests/
+│   └── CarAutomotive.Tests        # xUnit + Moq automated test suite
+├── web/                           # Next.js 16 bilingual web frontend (Karkit)
+│   ├── public/images/             # Curated real photography (Hero, 6 workshops, 6 parts)
+│   └── src/
+│       ├── app/                   # /, /workshops, /parts, /checkout, /garage, /mechanic, /merchant, /admin
+│       ├── components/            # Navbar, CartDrawer, WorkshopsMap, RoleGuard, KarkitLogo
+│       ├── context/               # AuthContext, GarageContext, CartContext, LanguageContext
+│       └── lib/                   # apiClient (SWR + token refresh mutex), i18n dictionaries
+├── Dockerfile
+└── docker-compose.yml
+```
 
 ---
 
@@ -114,16 +82,16 @@ The project follows Onion Architecture principles to ensure:
 
 | Domain | Base Route | Highlights |
 | --- | --- | --- |
-| **Auth & Accounts** | `/api/v1/account` | Register, Login, Refresh Token, Email Verification, Role Assignment |
-| **Products & Fitment** | `/api/v1/products` | `Guid` product IDs, filtering/sorting/pagination, Redis caching, `POST /fitment-check` |
-| **My Garage (Vehicles)** | `/api/v1/vehicles` | Unified customer garage contract (`GET`, `POST`) |
-| **Workshops Map** | `/api/v1/mechanics` | Numeric `latitude`/`longitude`, `services`, `distanceKm`, query filters (`city`, `minRating`, `serviceName`), PostGIS `search-nearby`, `city/{city}` |
-| **Appointments** | `/api/v1/appointments` | Conflict-validated scheduling with owner/mechanic/Admin IDOR protection |
-| **Mechanic Portal** | `/api/v1/mechanic/bookings` | `[Authorize(Roles = "Mechanic")]` booking lifecycle & itemized repair invoicing |
-| **Orders & Cart** | `/api/v1/orders`, `/api/v1/cart` | Multi-merchant order creation, cancellation, Redis shopping cart |
-| **Merchant Portal** | `/api/v1/merchant/orders` | `[Authorize(Roles = "Merchant")]` order fulfillment management |
-| **Payments** | `/api/v1/payments` | Stripe PaymentIntent creation & `[AllowAnonymous]` signature-verified `/webhook` |
-| **Admin & Health** | `/api/v1/admin`, `/health` | Role-gated admin directory & PostgreSQL health check |
+| **Auth & Accounts** | `/api/v1/account` | Register (`User`/`Mechanic`/`Merchant`), Login, Refresh Token, Forgot/Reset Password, `register-admin` |
+| **Products & Fitment** | `/api/v1/products` | Filtering/sorting/pagination, hybrid L1/Redis caching, `POST /fitment-check`, Admin CRUD |
+| **My Garage (Vehicles)** | `/api/v1/vehicles` | Customer garage management (`GET`, `POST`) |
+| **Workshops Map** | `/api/v1/mechanics` | PostGIS `search-nearby`, `city/{city}`, `OutputCache`, services & ratings |
+| **Appointments & Reviews** | `/api/v1/appointments`, `/api/v1/reviews` | Conflict-validated bookings with IDOR protection, verified workshop reviews |
+| **Mechanic Portal** | `/api/v1/mechanic/bookings` | `[Authorize(Roles = "Mechanic")]` status transitions & itemized digital invoicing |
+| **Orders & Cart** | `/api/v1/orders`, `/api/v1/cart` | Direct delivery & workshop installation orders, cancellation, Redis + L1 cart |
+| **Merchant Portal** | `/api/v1/merchant/orders` | `[Authorize(Roles = "Merchant")]` fulfillment transitions & 85% net payout calculation |
+| **Payments** | `/api/v1/payments` | Stripe `PaymentIntent`, split-ledger settlement (`15%` / `85%`), webhook handling |
+| **Admin & Health** | `/api/v1/admin`, `/health` | Paginated users directory & PostgreSQL health check |
 
 ---
 
@@ -131,40 +99,48 @@ The project follows Onion Architecture principles to ensure:
 
 ### Prerequisites
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Node.js 20+ / 22+](https://nodejs.org/)
 - Docker Desktop (optional, for containerized runs)
-- Environment variables (or local `.env`, never committed): `ConnectionStrings__DefaultConnection`, `ConnectionStrings__Redis`, `Token__Key`, `Token__Issuer`, `Token__Audience`, `StripeSettings__SecretKey`, `Supabase__Url`, `Supabase__Key`, `Cors__AllowedOrigins__0`.
+- Local `.env` (never committed) with `ConnectionStrings__DefaultConnection`, `ConnectionStrings__Redis`, `Token__Key`, `Token__Issuer`, `Token__Audience`, `StripeSettings__SecretKey`, `Supabase__Url`, `Supabase__Key`, `Cors__AllowedOrigins__0`.
 
-### Build & Run Tests (Offline — No Live Secrets Required)
+### 1. Run Backend API (with Idempotent Demo Seed)
 ```bash
+dotnet run --project src/CarAutomotive.API -- --seed-demo
+# API runs on http://localhost:5050 (Swagger UI at /swagger)
+```
+
+### 2. Run Web Frontend (`Karkit`)
+```bash
+cd web
+npm install
+npm run build && npm run start   # or `npm run dev` during active development
+# Web app runs on http://localhost:3000
+```
+
+### 3. Run Automated Verification Gates (Offline — No Live Secrets Required)
+```bash
+# Backend build + xUnit test suite
 dotnet restore CarAutomotive.sln
 dotnet build CarAutomotive.sln -c Release --no-restore
 dotnet test CarAutomotive.sln -c Release --no-build
+
+# Frontend lint + production build
+cd web && npm run lint && npm run build
 ```
 
-### Run Locally with Opt-In Demo Seeding
-```bash
-dotnet run --project src/CarAutomotive.API -- --seed-demo
-# or set SeedDemoData=true in environment variables
-```
-Seeding is **100% idempotent** and creates 6 Cairo & Giza workshops (Maadi, Nasr City, Dokki, Sheikh Zayed, 6th of October, Zamalek), spare parts + vehicle fitment data, and 4 demo role accounts (default password `DemoPass123!`, overridable via `DemoSeed__DefaultPassword`):
-- **Customer:** `customer@carautomotive.demo`
-- **Mechanic:** `mechanic@carautomotive.demo`
-- **Merchant:** `merchant@carautomotive.demo`
-- **Admin:** `admin@carautomotive.demo`
+### 4. Seeded Demo Accounts (Opt-In `--seed-demo`)
+Seeding is **100% idempotent** and populates **6 certified workshops strictly inside 6th of October & Sheikh Zayed**, **6 genuine spare parts** with multi-model fitment matrices, and **4 role accounts** (default password `DemoPass123!`, overridable via `DemoSeed__DefaultPassword`):
 
-### Run with Docker (Non-Root Hardened Container)
+| Role | Email | Portal Route |
+| --- | --- | --- |
+| **Customer** | `customer@carautomotive.demo` | `/garage`, `/workshops`, `/parts`, `/checkout` |
+| **Mechanic** | `mechanic@carautomotive.demo` | `/mechanic` (Zayed Elite Motorworks) |
+| **Merchant** | `merchant@carautomotive.demo` | `/merchant` (Orders & 85% Net Payouts) |
+| **Admin** | `admin@carautomotive.demo` | `/admin` (Users Directory, Catalog & Admins) |
+
+### 5. Run Backend with Docker (Non-Root Hardened Container)
 ```bash
 docker build -t carautomotive-api:v1 .
 docker compose up --build
 ```
-The API listens on `http://localhost:8080` (health check at `/health`).
-
----
-
-## Future Improvements
-
-- **Mobile Application Integration:** Connect the RESTful API with a cross-platform mobile application to provide customers and mechanics with on-the-go access to GPS location tracking, instant booking, and spare parts shopping.
-- **Real-time Notifications (SignalR):** Implement WebSocket communication to provide live updates for appointment status changes and order tracking.
-- **Background Processing (Hangfire / Quartz.NET):** Introduce background jobs for automated tasks, such as sending appointment reminders or clearing abandoned shopping carts.
-- **Advanced Observability & Logging:** Integrate structured logging and monitoring stacks (e.g., Serilog, ELK Stack, or Prometheus/Grafana) for better system health tracking.
-- **Microservices Evolution:** Gradually decouple the E-commerce and Mechanic domains into independent microservices to scale them separately based on traffic demands.
+The containerized API listens on `http://localhost:8080` (health check at `/health`).

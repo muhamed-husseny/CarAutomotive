@@ -100,8 +100,6 @@ export interface Dictionary {
     resetSubmit: string;
     resetting: string;
     backToLogin: string;
-    demoToggle: string;
-    demoHint: string;
     sideTitle: string;
     sideSubtitle: string;
   };
@@ -518,8 +516,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       resetSubmit: "Save new password",
       resetting: "Saving...",
       backToLogin: "Back to sign in",
-      demoToggle: "Demo accounts",
-      demoHint: "Quick sign-in with seeded backend accounts (localhost:5050).",
       sideTitle: "Built for October & Sheikh Zayed drivers.",
       sideSubtitle: "Save your vehicles once. Book verified workshops and shop exact-fit parts in seconds.",
     },
@@ -942,8 +938,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       resetSubmit: "حفظ كلمة المرور",
       resetting: "جاري الحفظ...",
       backToLogin: "الرجوع لتسجيل الدخول",
-      demoToggle: "حسابات تجريبية (Demo)",
-      demoHint: "دخول سريع بالحسابات التجريبية المربوطة بـ localhost:5050.",
       sideTitle: "مصممة لملاك السيارات في أكتوبر والشيخ زايد.",
       sideSubtitle: "سجّل عربيتك مرة واحدة، واحجز ورشة مضمونة أو اشتري قطع غيار متوافقة في ثواني.",
     },

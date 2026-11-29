@@ -1,4 +1,4 @@
-name: CarAutomotive Backend CI
+name: Karkit Full-Stack CI
 
 on:
   push:
@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test-docker:
-    name: Build, Test & Docker Verify
+  backend-build-test-docker:
+    name: Backend (.NET 8 Build, Test & Docker)
     runs-on: ubuntu-latest
 
     steps:
@@ -35,3 +35,32 @@ jobs:
 
       - name: Verify production Docker image build
         run: docker build --tag carautomotive-api:ci .
+
+  web-lint-build:
+    name: Web Frontend (Next.js 16 Lint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Next.js production build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:5050/api/v1
+        run: npm run build

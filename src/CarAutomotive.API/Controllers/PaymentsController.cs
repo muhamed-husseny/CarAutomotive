@@ -7,14 +7,42 @@ namespace CarAutomotive.API.Controllers
     public class PaymentsController : BaseApiController
     {
         private readonly IPaymentService _paymentService;
+        private readonly IOrderService _orderService;
         private readonly ILogger<PaymentsController> _logger;
         private readonly IConfiguration _config;
 
-        public PaymentsController(IPaymentService paymentService, ILogger<PaymentsController> logger, IConfiguration config)
+        public PaymentsController(
+            IPaymentService paymentService,
+            IOrderService orderService,
+            ILogger<PaymentsController> logger,
+            IConfiguration config)
         {
             _paymentService = paymentService;
+            _orderService = orderService;
             _logger = logger;
             _config = config;
+        }
+
+        private async Task<ActionResult?> EnsureOrderOwnershipAsync(Guid orderId)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                return null;
+            }
+
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdStr) || !Guid.TryParse(userIdStr, out var callerUserId))
+            {
+                return Unauthorized();
+            }
+
+            var ownedOrder = await _orderService.GetOrderByIdAsync(orderId, callerUserId);
+            if (ownedOrder == null)
+            {
+                return NotFound(new { message = "Order not found or access denied." });
+            }
+
+            return null;
         }
 
         // POST: /api/v1/payments/{orderId}
@@ -22,6 +50,9 @@ namespace CarAutomotive.API.Controllers
         [HttpPost("{orderId:guid}")] 
         public async Task<ActionResult<PaymentIntentResponseDto>> CreateOrUpdatePaymentIntent(Guid orderId)
         {
+            var ownershipError = await EnsureOrderOwnershipAsync(orderId);
+            if (ownershipError != null) return ownershipError;
+
             try
             {
                 var response = await _paymentService.CreateOrUpdatePaymentIntentAsync(orderId);
@@ -43,6 +74,9 @@ namespace CarAutomotive.API.Controllers
         [HttpPost("{orderId:guid}/confirm-test")]
         public async Task<ActionResult> ConfirmTestPayment(Guid orderId)
         {
+            var ownershipError = await EnsureOrderOwnershipAsync(orderId);
+            if (ownershipError != null) return ownershipError;
+
             var isDev = string.Equals(
                 Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
                 "Development",
@@ -98,13 +132,17 @@ namespace CarAutomotive.API.Controllers
 
                 Event stripeEvent;
 
-                if (!string.IsNullOrWhiteSpace(webhookSecret) && !string.IsNullOrWhiteSpace(signature))
+                if (!string.IsNullOrWhiteSpace(webhookSecret))
                 {
+                    if (string.IsNullOrWhiteSpace(signature))
+                    {
+                        return BadRequest(new { message = "Missing Stripe-Signature header." });
+                    }
                     stripeEvent = EventUtility.ConstructEvent(json, signature, webhookSecret);
                 }
                 else
                 {
-                    // Fallback parse when signature validation is skipped/testing
+                    // Fallback parse only when no WebhookSecret is configured (local dev/tests)
                     stripeEvent = EventUtility.ParseEvent(json, throwOnApiVersionMismatch: false);
                 }
 
