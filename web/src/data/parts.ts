@@ -43,3 +43,18 @@ export function formatFitmentSummary(product: ProductDto): string {
     .map((c) => `${c.model} ${c.year}`)
     .join(" · ");
 }
+
+/** Localizes catalog category names into natural Egyptian Arabic while keeping custom names intact. */
+export function localizeCategoryName(categoryName: string, locale: "en" | "ar"): string {
+  if (locale !== "ar") return categoryName;
+  const lower = categoryName.trim().toLowerCase();
+  if (lower.includes("brake")) return "فرامل";
+  if (lower.includes("oil") || lower.includes("engine")) return "زيوت وفلاتر";
+  if (lower.includes("susp")) return "عفشة ومساعدين";
+  if (lower.includes("ignit") || lower.includes("elect") || lower.includes("batt")) {
+    return "إشعال وكهرباء";
+  }
+  if (lower.includes("ac") || lower.includes("cool")) return "تكييف وتبريد";
+  if (lower.includes("tire") || lower.includes("wheel")) return "كاوتش وجنوط";
+  return categoryName;
+}

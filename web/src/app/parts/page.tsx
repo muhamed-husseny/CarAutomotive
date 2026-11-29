@@ -22,7 +22,11 @@ import type {
   PaginationResponse,
   ProductDto,
 } from "@/types/api";
-import { formatFitmentSummary, resolveProductImage } from "@/data/parts";
+import {
+  formatFitmentSummary,
+  localizeCategoryName,
+  resolveProductImage,
+} from "@/data/parts";
 import { Badge } from "@/components/ui/Badge";
 
 function PartsCatalogContent() {
@@ -32,18 +36,11 @@ function PartsCatalogContent() {
   const searchParams = useSearchParams();
 
   const initialProductsCache = apiClient.peekCache<PaginationResponse<ProductDto>>(
-    "/products?pageIndex=1&pageSize=24",
+    "/products?pageIndex=1&pageSize=100",
     true
   );
   const [products, setProducts] = useState<ProductDto[]>(
     () => (Array.isArray(initialProductsCache?.data) ? initialProductsCache.data : [])
-  );
-  const [totalCount, setTotalCount] = useState<number>(() =>
-    typeof initialProductsCache?.count === "number"
-      ? initialProductsCache.count
-      : Array.isArray(initialProductsCache?.data)
-        ? initialProductsCache.data.length
-        : 0
   );
   const [categories, setCategories] = useState<CategoryDto[]>(() => {
     const cached = apiClient.peekCache<CategoryDto[]>("/categories", false);
@@ -58,9 +55,6 @@ function PartsCatalogContent() {
   const [selectedBrandId, setSelectedBrandId] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>(searchParams.get("q") ?? "");
-  const [debouncedSearch, setDebouncedSearch] = useState<string>(
-    searchParams.get("q") ?? ""
-  );
 
   const [loading, setLoading] = useState<boolean>(
     () => !Array.isArray(initialProductsCache?.data)
@@ -71,13 +65,6 @@ function PartsCatalogContent() {
   const [toast, setToast] = useState<string | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
-    }, 260);
-    return () => window.clearTimeout(timer);
-  }, [searchQuery]);
 
   useEffect(() => {
     return () => {
@@ -101,26 +88,18 @@ function PartsCatalogContent() {
     };
   }, []);
 
-  // Load live Products whenever filters change
+  // Load full live catalog once so category/brand/sort/search switches are instant (0ms, zero skeleton flicker)
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams();
-    params.set("pageIndex", "1");
-    params.set("pageSize", "24");
-    if (selectedCategoryId) params.set("categoryId", selectedCategoryId);
-    if (selectedBrandId) params.set("brandId", selectedBrandId);
-    if (sortBy) params.set("sort", sortBy);
-    if (debouncedSearch) params.set("search", debouncedSearch);
 
     apiClient
-      .get<PaginationResponse<ProductDto>>(`/products?${params.toString()}`, {
+      .get<PaginationResponse<ProductDto>>("/products?pageIndex=1&pageSize=100", {
         auth: true,
       })
       .then((res) => {
         if (cancelled) return;
         const list = Array.isArray(res?.data) ? res.data : [];
         setProducts(list);
-        setTotalCount(typeof res?.count === "number" ? res.count : list.length);
         setApiError(null);
       })
       .catch((err: unknown) => {
@@ -135,14 +114,40 @@ function PartsCatalogContent() {
     return () => {
       cancelled = true;
     };
-  }, [
-    selectedCategoryId,
-    selectedBrandId,
-    sortBy,
-    debouncedSearch,
-    reloadTick,
-    t.workshops.apiOfflineSubtitle,
-  ]);
+  }, [reloadTick, t.workshops.apiOfflineSubtitle]);
+
+  const filteredProducts = useMemo(() => {
+    const selectedCategoryName = selectedCategoryId
+      ? categories.find((c) => String(c.id) === selectedCategoryId)?.name.toLowerCase() ?? ""
+      : "";
+    const selectedBrandName = selectedBrandId
+      ? brands.find((b) => String(b.id) === selectedBrandId)?.name.toLowerCase() ?? ""
+      : "";
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = products.filter((p) => {
+      const catOk =
+        !selectedCategoryName || (p.categoryName ?? "").toLowerCase() === selectedCategoryName;
+      const brandOk =
+        !selectedBrandName || (p.brandName ?? "").toLowerCase() === selectedBrandName;
+      const textOk =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.description ?? "").toLowerCase().includes(q) ||
+        (p.brandName ?? "").toLowerCase().includes(q) ||
+        (p.categoryName ?? "").toLowerCase().includes(q) ||
+        localizeCategoryName(p.categoryName ?? "", "ar").toLowerCase().includes(q);
+      return catOk && brandOk && textOk;
+    });
+
+    if (sortBy === "priceAsc") {
+      return [...filtered].sort((a, b) => a.price - b.price);
+    }
+    if (sortBy === "priceDesc") {
+      return [...filtered].sort((a, b) => b.price - a.price);
+    }
+    return filtered;
+  }, [products, categories, brands, selectedCategoryId, selectedBrandId, searchQuery, sortBy]);
 
   function triggerToast(message: string) {
     setToast(message);
@@ -180,8 +185,6 @@ function PartsCatalogContent() {
     setSelectedBrandId("");
     setSortBy("");
     setSearchQuery("");
-    setDebouncedSearch("");
-    setLoading(true);
   }
 
   const activeCarLabel = useMemo(() => {
@@ -217,7 +220,7 @@ function PartsCatalogContent() {
               <p className="text-sm text-[#9E9EA8]">
                 {t.parts.pageSubtitle} ·{" "}
                 <span className="font-semibold text-[#FEFEFE] tabular-nums">
-                  {totalCount}
+                  {filteredProducts.length}
                 </span>{" "}
                 {t.parts.resultsCount}
               </p>
@@ -245,10 +248,7 @@ function PartsCatalogContent() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => {
-                  setLoading(true);
-                  setSearchQuery(e.target.value);
-                }}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.parts.searchPlaceholder}
                 className="w-full rounded-[8px] border border-white/12 pe-9 ps-10 py-2.5 text-sm text-[#FEFEFE] placeholder:text-[#9E9EA8]/60 focus:border-white/40 focus:outline-none"
                 style={{ backgroundColor: "#141418" }}
@@ -256,11 +256,7 @@ function PartsCatalogContent() {
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setLoading(true);
-                    setSearchQuery("");
-                    setDebouncedSearch("");
-                  }}
+                  onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
                   className="absolute top-1/2 end-3 -translate-y-1/2 text-[#9E9EA8] hover:text-[#FEFEFE] cursor-pointer"
                 >
@@ -272,10 +268,7 @@ function PartsCatalogContent() {
             <div className="flex flex-wrap items-center gap-2.5">
               <select
                 value={selectedBrandId}
-                onChange={(e) => {
-                  setLoading(true);
-                  setSelectedBrandId(e.target.value);
-                }}
+                onChange={(e) => setSelectedBrandId(e.target.value)}
                 aria-label={t.parts.allBrands}
                 className="rounded-[8px] border border-white/12 px-3.5 py-2.5 text-xs font-semibold text-[#FEFEFE] focus:border-white/40 focus:outline-none cursor-pointer"
                 style={{ backgroundColor: "#141418" }}
@@ -290,10 +283,7 @@ function PartsCatalogContent() {
 
               <select
                 value={sortBy}
-                onChange={(e) => {
-                  setLoading(true);
-                  setSortBy(e.target.value);
-                }}
+                onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort products"
                 className="rounded-[8px] border border-white/12 px-3.5 py-2.5 text-xs font-semibold text-[#FEFEFE] focus:border-white/40 focus:outline-none cursor-pointer"
                 style={{ backgroundColor: "#141418" }}
@@ -310,10 +300,7 @@ function PartsCatalogContent() {
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-0.5">
               <button
                 type="button"
-                onClick={() => {
-                  setLoading(true);
-                  setSelectedCategoryId("");
-                }}
+                onClick={() => setSelectedCategoryId("")}
                 className="pressable shrink-0 rounded-[6px] border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 style={
                   selectedCategoryId === ""
@@ -338,10 +325,7 @@ function PartsCatalogContent() {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => {
-                      setLoading(true);
-                      setSelectedCategoryId(String(cat.id));
-                    }}
+                    onClick={() => setSelectedCategoryId(String(cat.id))}
                     className="pressable shrink-0 rounded-[6px] border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={
                       selected
@@ -357,7 +341,7 @@ function PartsCatalogContent() {
                           }
                     }
                   >
-                    {cat.name}
+                    {localizeCategoryName(cat.name, locale)}
                   </button>
                 );
               })}
@@ -399,7 +383,7 @@ function PartsCatalogContent() {
               <span>{t.workshops.retryLoad}</span>
             </button>
           </div>
-        ) : products.length === 0 ? (
+        ) : filteredProducts.length === 0 ? (
           <div
             className="mx-auto max-w-lg rounded-[12px] border border-white/10 p-8 text-center space-y-3"
             style={{ backgroundColor: "#141418" }}
@@ -416,11 +400,8 @@ function PartsCatalogContent() {
             </button>
           </div>
         ) : (
-          <div
-            key={`${selectedCategoryId}-${selectedBrandId}-${sortBy}-${debouncedSearch}`}
-            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {products.map((product, idx) => {
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredProducts.map((product) => {
               const imagePath = resolveProductImage(product);
               const fits = matchesActiveCar(product);
               const inCartItem = cartItems.find((i) => i.productId === product.id);
@@ -430,9 +411,8 @@ function PartsCatalogContent() {
               return (
                 <article
                   key={product.id}
-                  className="animate-glide-in group flex flex-col overflow-hidden rounded-[12px] border border-white/10 transition-colors hover:border-white/25"
+                  className="group flex flex-col overflow-hidden rounded-[12px] border border-white/10 transition-colors hover:border-white/25"
                   style={{
-                    animationDelay: `${idx * 40}ms`,
                     backgroundColor: "#141418",
                   }}
                 >
@@ -463,7 +443,7 @@ function PartsCatalogContent() {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#9E9EA8]">
                         <span>
-                          {product.brandName} · {product.categoryName}
+                          {product.brandName} · {localizeCategoryName(product.categoryName, locale)}
                         </span>
                         <span
                           className={

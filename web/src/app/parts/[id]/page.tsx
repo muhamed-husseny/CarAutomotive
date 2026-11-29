@@ -24,7 +24,7 @@ import type {
   ProductDto,
 } from "@/types/api";
 import { isValidGuid } from "@/data/workshops";
-import { resolveProductImage } from "@/data/parts";
+import { localizeCategoryName, resolveProductImage } from "@/data/parts";
 
 function PartDetailContent() {
   const params = useParams<{ id: string }>();
@@ -41,6 +41,7 @@ function PartDetailContent() {
     );
     if (direct) return direct;
     const listCache =
+      apiClient.peekCache<{ data?: ProductDto[] }>("/products?pageIndex=1&pageSize=100", true) ??
       apiClient.peekCache<{ data?: ProductDto[] }>("/products?pageIndex=1&pageSize=24", true) ??
       apiClient.peekCache<{ data?: ProductDto[] }>("/products?pageSize=8", true);
     return listCache?.data?.find((p) => p.id === productId) ?? null;
@@ -314,7 +315,7 @@ function PartDetailContent() {
                   className="rounded-[6px] border border-white/12 px-2.5 py-1 text-[#9E9EA8]"
                   style={{ backgroundColor: "#141418" }}
                 >
-                  {product.categoryName}
+                  {localizeCategoryName(product.categoryName, locale)}
                 </span>
                 <span
                   className={`text-xs font-bold ${
