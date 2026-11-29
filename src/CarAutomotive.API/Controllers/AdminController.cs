@@ -15,15 +15,10 @@ namespace CarAutomotive.API.Controllers
         [HttpGet("users-directory")]
         public async Task<ActionResult<IEnumerable<UserDirectoryDto>>> GetUsersDirectory([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
-            try
-            {
-                var directory = await _adminService.GetAllUsersDirectoryAsync(pageNumber, pageSize);
-                return Ok(directory);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
+            var safePage = Math.Max(1, pageNumber);
+            var safeSize = Math.Clamp(pageSize, 1, 100);
+            var directory = await _adminService.GetAllUsersDirectoryAsync(safePage, safeSize);
+            return Ok(directory);
         }
     }
 }

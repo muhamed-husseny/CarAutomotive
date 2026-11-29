@@ -87,8 +87,16 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(serviceProvider =>
 {
     var connection = builder.Configuration.GetConnectionString("Redis");
     if (string.IsNullOrWhiteSpace(connection))
-        throw new InvalidOperationException("Redis connection string is missing.");
-    return ConnectionMultiplexer.Connect(connection);
+    {
+        connection = "localhost:6379";
+    }
+
+    var options = ConfigurationOptions.Parse(connection, ignoreUnknown: true);
+    options.AbortOnConnectFail = false;
+    options.ConnectTimeout = 3000;
+    options.SyncTimeout = 3000;
+    options.AsyncTimeout = 3000;
+    return ConnectionMultiplexer.Connect(options);
 });
 
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>()
@@ -141,6 +149,16 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
         ForwardedHeaders.XForwardedProto
 });
 app.UseMiddleware<ExceptionMiddleware>();
+
+// Harden HTTP responses with standard production security headers
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=()";
+    await next();
+});
 
 #region Configure Kestrel Middlewares
 // Configure the HTTP request pipeline.

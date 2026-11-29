@@ -257,5 +257,19 @@ namespace CarAutomotive.Tests.API
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
+
+        [Fact]
+        public async Task ApiResponses_ShouldIncludeProductionSecurityHeaders()
+        {
+            var client = _factory.CreateClient();
+            var response = await client.GetAsync("/api/v1/categories");
+
+            Assert.True(response.Headers.TryGetValues("X-Content-Type-Options", out var nosniff));
+            Assert.Contains("nosniff", nosniff);
+            Assert.True(response.Headers.TryGetValues("X-Frame-Options", out var frame));
+            Assert.Contains("DENY", frame);
+            Assert.True(response.Headers.TryGetValues("Referrer-Policy", out var referrer));
+            Assert.Contains("strict-origin-when-cross-origin", referrer);
+        }
     }
 }
