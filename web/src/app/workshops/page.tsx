@@ -51,8 +51,16 @@ function WorkshopsDirectoryContent() {
   const initialQuery = searchParams.get("q") ?? "";
   const initialCategory = searchParams.get("category") ?? "all";
 
-  const [workshops, setWorkshops] = useState<WorkshopViewModel[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedWorkshops = useMemo(() => {
+    const raw = apiClient.peekCache<MechanicProfileDto[]>("/mechanics", false);
+    if (!Array.isArray(raw)) return null;
+    return raw
+      .filter((m) => isInsideServiceZone(m.latitude, m.longitude))
+      .map((m, idx) => mapApiMechanicToViewModel(m, idx));
+  }, []);
+
+  const [workshops, setWorkshops] = useState<WorkshopViewModel[]>(() => cachedWorkshops ?? []);
+  const [loading, setLoading] = useState(() => !cachedWorkshops);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const [activeArea, setActiveArea] = useState<string>(
@@ -217,7 +225,9 @@ function WorkshopsDirectoryContent() {
     return workshops.filter((w) => {
       const areaMatch = activeArea === "all" || w.areaId === activeArea;
       const categoryMatch =
-        activeCategory === "all" || w.category === activeCategory || w.category === "all";
+        activeCategory === "all" ||
+        w.categories.includes(activeCategory) ||
+        w.category === "all";
       const textMatch =
         !q ||
         w.name.toLowerCase().includes(q) ||

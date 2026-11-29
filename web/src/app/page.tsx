@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useGarage } from "@/context/GarageContext";
+import { useCart } from "@/context/CartContext";
 import { SERVICE_AREAS } from "@/lib/i18n/dictionaries";
 import { apiClient } from "@/lib/apiClient";
 import type {
@@ -33,6 +34,7 @@ import {
   mapApiMechanicToViewModel,
   type WorkshopViewModel,
 } from "@/data/workshops";
+import { resolveProductImage } from "@/data/parts";
 import { Badge } from "@/components/ui/Badge";
 
 interface PartViewModel {
@@ -55,23 +57,6 @@ function mapProductCategory(categoryName: string): string {
   return "all";
 }
 
-function pickProductImage(p: ProductDto): string {
-  if (p.productImages && p.productImages.length > 0 && p.productImages[0]) {
-    return p.productImages[0];
-  }
-  const lower = `${p.name} ${p.categoryName}`.toLowerCase();
-  if (lower.includes("brake") || lower.includes("rotor") || lower.includes("brembo")) {
-    return "/images/parts/brembo-pads.jpg";
-  }
-  if (lower.includes("oil") || lower.includes("mobil") || lower.includes("filter")) {
-    return "/images/parts/mobil1-5w30.jpg";
-  }
-  if (lower.includes("spark") || lower.includes("ngk") || lower.includes("ignition")) {
-    return "/images/parts/ngk-iridium.jpg";
-  }
-  return "/images/parts/bosch-shocks.jpg";
-}
-
 function mapApiProductToViewModel(p: ProductDto): PartViewModel {
   const fitment =
     p.compatibilities && p.compatibilities.length > 0
@@ -87,7 +72,7 @@ function mapApiProductToViewModel(p: ProductDto): PartViewModel {
     fitmentLabel: fitment,
     priceEgp: p.price,
     category: mapProductCategory(p.categoryName || ""),
-    imagePath: pickProductImage(p),
+    imagePath: resolveProductImage(p),
     isCompatible: p.isCompatible,
   };
 }
@@ -150,6 +135,7 @@ function MediaFrame({
 export default function HomePage() {
   const { locale, t } = useLanguage();
   const { activeVehicle } = useGarage();
+  const { items: cartItems, addItem, openDrawer } = useCart();
   const router = useRouter();
 
   const activeCarLabel = activeVehicle
@@ -159,11 +145,26 @@ export default function HomePage() {
   const [queryInput, setQueryInput] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeArea, setActiveArea] = useState("all");
-  const [liveWorkshops, setLiveWorkshops] = useState<WorkshopViewModel[]>([]);
-  const [workshopsLoading, setWorkshopsLoading] = useState(true);
-  const [liveParts, setLiveParts] = useState<PartViewModel[]>([]);
-  const [partsLoading, setPartsLoading] = useState(true);
-  const [addedIds, setAddedIds] = useState<string[]>([]);
+  const [liveWorkshops, setLiveWorkshops] = useState<WorkshopViewModel[]>(() => {
+    const cached = apiClient.peekCache<MechanicProfileDto[]>("/mechanics", false);
+    if (!Array.isArray(cached)) return [];
+    return cached
+      .filter((m) => isInsideServiceZone(m.latitude, m.longitude))
+      .map((m, idx) => mapApiMechanicToViewModel(m, idx));
+  });
+  const [workshopsLoading, setWorkshopsLoading] = useState(
+    () => !Array.isArray(apiClient.peekCache<MechanicProfileDto[]>("/mechanics", false))
+  );
+  const [liveParts, setLiveParts] = useState<PartViewModel[]>(() => {
+    const cached = apiClient.peekCache<PaginationResponse<ProductDto>>(
+      "/products?pageSize=8",
+      true
+    );
+    return Array.isArray(cached?.data) ? cached.data.map(mapApiProductToViewModel) : [];
+  });
+  const [partsLoading, setPartsLoading] = useState(
+    () => !apiClient.peekCache<PaginationResponse<ProductDto>>("/products?pageSize=8", true)
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,26 +225,31 @@ export default function HomePage() {
     router.push(qs ? `/workshops?${qs}` : "/workshops");
   }
 
-  function handleAddPart(part: PartViewModel) {
-    const exists = addedIds.includes(part.id);
-    const next = exists
-      ? addedIds.filter((id) => id !== part.id)
-      : [...addedIds, part.id];
-
-    setAddedIds(next);
-    window.dispatchEvent(
-      new CustomEvent("karkit-cart-updated", { detail: { count: next.length } })
-    );
-
-    triggerToast(
-      exists
-        ? locale === "ar"
-          ? `تمت إزالة ${part.name}`
-          : `Removed ${part.name}`
-        : locale === "ar"
+  async function handleAddPart(part: PartViewModel) {
+    const alreadyInCart = cartItems.some((item) => item.productId === part.id);
+    if (alreadyInCart) {
+      openDrawer();
+      return;
+    }
+    try {
+      await addItem(part.id, 1, {
+        productName: part.name,
+        price: part.priceEgp,
+        imageUrl: part.imagePath,
+        categoryName: part.category,
+      });
+      triggerToast(
+        locale === "ar"
           ? `تمت إضافة ${part.name} للسلة`
           : `Added ${part.name} to cart`
-    );
+      );
+    } catch {
+      triggerToast(
+        locale === "ar"
+          ? "تعذّر الإضافة للسلة. تأكد من تشغيل الباك إند."
+          : "Could not add to cart. Check API connection."
+      );
+    }
   }
 
   const categories = [
@@ -264,7 +270,7 @@ export default function HomePage() {
   const byAreaAndCat =
     activeCategory === "all"
       ? byAreaWorkshops
-      : byAreaWorkshops.filter((w) => w.category === activeCategory);
+      : byAreaWorkshops.filter((w) => w.categories.includes(activeCategory));
 
   const visibleWorkshops = (byAreaAndCat.length > 0 ? byAreaAndCat : byAreaWorkshops).slice(0, 4);
 
@@ -580,14 +586,14 @@ export default function HomePage() {
             className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
           >
             {visibleParts.map((part, idx) => {
-              const isAdded = addedIds.includes(part.id);
+              const isAdded = cartItems.some((item) => item.productId === part.id);
               return (
                 <div
                   key={part.id}
                   className="animate-glide-in group"
                   style={{ animationDelay: `${idx * 40}ms` }}
                 >
-                  <div className="relative">
+                  <Link href={`/parts/${encodeURIComponent(part.id)}`} className="block relative">
                     <MediaFrame
                       src={part.imagePath}
                       alt={part.name}
@@ -605,11 +611,11 @@ export default function HomePage() {
                         </Badge>
                       </div>
                     )}
-                  </div>
+                  </Link>
 
                   <div className="mt-3.5">
                     <Link
-                      href="/parts"
+                      href={`/parts/${encodeURIComponent(part.id)}`}
                       dir="auto"
                       className="block text-[15px] font-semibold text-[#FEFEFE] hover:text-white transition-colors line-clamp-1"
                     >

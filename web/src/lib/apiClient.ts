@@ -218,93 +218,196 @@ async function parseErrorResponse(res: Response): Promise<ApiError> {
 export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   auth?: boolean;
+  /** Optional in-memory client GET cache TTL in milliseconds (defaults to 60s for GET catalog/directory routes). */
+  cacheTtlMs?: number;
+  /** Bypass client GET cache and force a fresh network request. */
+  forceRefresh?: boolean;
+}
+
+interface ClientCacheEntry {
+  data: unknown;
+  expiresAt: number;
+}
+
+const clientGetCache = new Map<string, ClientCacheEntry>();
+const inflightGets = new Map<string, Promise<unknown>>();
+
+const DEFAULT_CACHEABLE_PREFIXES = [
+  "/mechanics",
+  "/products",
+  "/categories",
+  "/brands",
+  "/reviews",
+];
+
+function getDefaultCacheTtl(path: string): number {
+  if (path.includes("search-nearby")) return 0;
+  return DEFAULT_CACHEABLE_PREFIXES.some((prefix) => path.startsWith(prefix)) ? 60_000 : 0;
+}
+
+function buildCacheKey(path: string, auth: boolean): string {
+  if (!auth) return `pub:${path}`;
+  const email = getStoredSession()?.email ?? "anon";
+  return `usr:${email}:${path}`;
+}
+
+export function peekApiCache<T>(path: string, auth = true): T | undefined {
+  const key = buildCacheKey(path, auth);
+  const hit = clientGetCache.get(key);
+  if (!hit) return undefined;
+  return hit.data as T;
+}
+
+export function invalidateApiCache(prefix?: string): void {
+  if (!prefix) {
+    clientGetCache.clear();
+    return;
+  }
+  for (const key of clientGetCache.keys()) {
+    if (key.includes(prefix)) {
+      clientGetCache.delete(key);
+    }
+  }
 }
 
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const { body, auth = true, headers: customHeaders, ...rest } = options;
-  const url = path.startsWith("http")
-    ? path
-    : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const {
+    body,
+    auth = true,
+    cacheTtlMs,
+    forceRefresh = false,
+    headers: customHeaders,
+    ...rest
+  } = options;
+  const method = (rest.method ?? "GET").toUpperCase();
+  const isGet = method === "GET";
+  const effectiveTtl = isGet ? (cacheTtlMs ?? getDefaultCacheTtl(path)) : 0;
+  const cacheKey = isGet && effectiveTtl > 0 ? buildCacheKey(path, auth) : null;
 
-  const buildHeaders = (token?: string): HeadersInit => {
-    const headers: Record<string, string> = {
-      Accept: "application/json",
+  if (cacheKey && !forceRefresh) {
+    const cached = clientGetCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const existingFlight = inflightGets.get(cacheKey);
+    if (existingFlight) {
+      return existingFlight as Promise<T>;
+    }
+  }
+
+  const execute = async (): Promise<T> => {
+    const url = path.startsWith("http")
+      ? path
+      : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
+    const buildHeaders = (token?: string): HeadersInit => {
+      const headers: Record<string, string> = {
+        Accept: "application/json",
+      };
+
+      if (body !== undefined && !(body instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+      }
+
+      if (auth && token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      if (customHeaders) {
+        Object.assign(headers, customHeaders);
+      }
+      return headers;
     };
 
-    if (body !== undefined && !(body instanceof FormData)) {
-      headers["Content-Type"] = "application/json";
-    }
+    const session = auth ? getStoredSession() : null;
+    const serializedBody =
+      body === undefined
+        ? undefined
+        : body instanceof FormData
+          ? body
+          : JSON.stringify(body);
 
-    if (auth && token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-
-    if (customHeaders) {
-      Object.assign(headers, customHeaders);
-    }
-    return headers;
-  };
-
-  const session = auth ? getStoredSession() : null;
-  const serializedBody =
-    body === undefined
-      ? undefined
-      : body instanceof FormData
-        ? body
-        : JSON.stringify(body);
-
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...rest,
-      headers: buildHeaders(session?.token),
-      body: serializedBody,
-    });
-  } catch {
-    throw new ApiError(
-      0,
-      "Unable to reach Karkit API server. Make sure the backend is running on localhost:5050."
-    );
-  }
-
-  // Attempt single-flight refresh on 401 when we had a session
-  if (
-    response.status === 401 &&
-    auth &&
-    session?.refreshToken &&
-    !path.includes("/account/refresh-token")
-  ) {
-    const renewed = await refreshAccessToken();
-    if (renewed?.token) {
+    let response: Response;
+    try {
       response = await fetch(url, {
         ...rest,
-        headers: buildHeaders(renewed.token),
+        headers: buildHeaders(session?.token),
         body: serializedBody,
       });
+    } catch {
+      throw new ApiError(
+        0,
+        "Unable to reach Karkit API server. Make sure the backend is running on localhost:5050."
+      );
     }
+
+    // Attempt single-flight refresh on 401 when we had a session
+    if (
+      response.status === 401 &&
+      auth &&
+      session?.refreshToken &&
+      !path.includes("/account/refresh-token")
+    ) {
+      const renewed = await refreshAccessToken();
+      if (renewed?.token) {
+        response = await fetch(url, {
+          ...rest,
+          headers: buildHeaders(renewed.token),
+          body: serializedBody,
+        });
+      }
+    }
+
+    if (!response.ok) {
+      throw await parseErrorResponse(response);
+    }
+
+    let result: T;
+    if (response.status === 204) {
+      result = undefined as T;
+    } else {
+      const contentType = response.headers.get("content-type") ?? "";
+      if (contentType.includes("application/json")) {
+        result = (await response.json()) as T;
+      } else {
+        result = (await response.text()) as unknown as T;
+      }
+    }
+
+    if (cacheKey && effectiveTtl > 0) {
+      clientGetCache.set(cacheKey, {
+        data: result,
+        expiresAt: Date.now() + effectiveTtl,
+      });
+    } else if (!isGet) {
+      // Auto-invalidate matching resource caches after mutations
+      const firstSegment = `/${path.replace(/^\/+/, "").split("/")[0]}`;
+      if (firstSegment && firstSegment !== "/cart") {
+        invalidateApiCache(firstSegment);
+      }
+    }
+
+    return result;
+  };
+
+  if (cacheKey) {
+    const promise = execute().finally(() => {
+      inflightGets.delete(cacheKey);
+    });
+    inflightGets.set(cacheKey, promise);
+    return promise;
   }
 
-  if (!response.ok) {
-    throw await parseErrorResponse(response);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
-    return (await response.json()) as T;
-  }
-
-  return (await response.text()) as unknown as T;
+  return execute();
 }
 
 export const apiClient = {
   baseUrl: API_BASE_URL,
+  peekCache: peekApiCache,
+  invalidateCache: invalidateApiCache,
   get: <T>(path: string, options?: ApiRequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>

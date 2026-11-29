@@ -1,4 +1,6 @@
-﻿namespace CarAutomotive.API.Controllers
+﻿using Microsoft.AspNetCore.OutputCaching;
+
+namespace CarAutomotive.API.Controllers
 {
     public class CategoriesController : BaseApiController
     {
@@ -8,6 +10,7 @@
             _categoryService = categoryService;
         }
         [HttpGet]
+        [OutputCache(PolicyName = "Cache5Mins")]
         public async Task<ActionResult<IReadOnlyList<CategoryDto>>> GetCategories()
         {
             var categories = await _categoryService.GetCategoriesAsync();

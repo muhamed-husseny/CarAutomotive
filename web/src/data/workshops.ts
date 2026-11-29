@@ -22,6 +22,7 @@ export interface WorkshopViewModel {
   distanceInMeters?: number;
   startingEgp: number;
   category: string;
+  categories: string[];
   imagePath: string;
   services: MechanicServiceDto[];
 }
@@ -30,7 +31,9 @@ const WORKSHOP_IMAGES = [
   "/images/workshops/october-masters.jpg",
   "/images/workshops/october-precision.jpg",
   "/images/workshops/zayed-motorworks.jpg",
+  "/images/workshops/juhayna-tires.jpg",
   "/images/workshops/zayed-diagnostics.jpg",
+  "/images/workshops/zayed-ac.jpg",
 ] as const;
 
 const GUID_REGEX =
@@ -80,38 +83,79 @@ function inferAreaFromAddressOrCoords(address: string, lat: number): WorkshopAre
   return lat >= 30.01 ? "sheikh-zayed" : "october";
 }
 
-function inferCategory(services: MechanicServiceDto[]): string {
-  const joined = services.map((s) => s.serviceName.toLowerCase()).join(" ");
-  if (joined.includes("brake") || joined.includes("فرامل")) return "brakes";
-  if (joined.includes("oil") || joined.includes("periodic") || joined.includes("زيت")) {
-    return "oil";
+function inferCategories(services: MechanicServiceDto[], workshopName = ""): string[] {
+  const joined = `${workshopName} ${services
+    .map((s) => `${s.serviceName} ${s.description ?? ""}`)
+    .join(" ")}`.toLowerCase();
+
+  const matched: string[] = [];
+  if (joined.includes("brake") || joined.includes("disc") || joined.includes("فرامل")) {
+    matched.push("brakes");
   }
-  if (joined.includes("diag") || joined.includes("obd") || joined.includes("كمبيوتر")) {
-    return "diagnostics";
+  if (
+    joined.includes("oil") ||
+    joined.includes("periodic") ||
+    joined.includes("filter") ||
+    joined.includes("timing") ||
+    joined.includes("زيت")
+  ) {
+    matched.push("oil");
   }
-  if (joined.includes("susp") || joined.includes("alignment") || joined.includes("عفشة")) {
-    return "suspension";
+  if (
+    joined.includes("diag") ||
+    joined.includes("obd") ||
+    joined.includes("ecu") ||
+    joined.includes("كمبيوتر")
+  ) {
+    matched.push("diagnostics");
+  }
+  if (
+    joined.includes("susp") ||
+    joined.includes("alignment") ||
+    joined.includes("shock") ||
+    joined.includes("tire") ||
+    joined.includes("wheel") ||
+    joined.includes("عفشة")
+  ) {
+    matched.push("suspension");
   }
   if (
     joined.includes("batt") ||
     joined.includes("elect") ||
     joined.includes("spark") ||
+    joined.includes("alternator") ||
+    joined.includes("ignition") ||
     joined.includes("كهرباء")
   ) {
-    return "electrical";
+    matched.push("electrical");
   }
-  if (joined.includes("ac") || joined.includes("freon") || joined.includes("تكييف")) {
-    return "ac";
+  if (
+    joined.includes("ac ") ||
+    joined.includes(" ac") ||
+    joined.includes("freon") ||
+    joined.includes("compressor") ||
+    joined.includes("cooling") ||
+    joined.includes("radiator") ||
+    joined.includes("evaporator") ||
+    joined.includes("تكييف")
+  ) {
+    matched.push("ac");
   }
-  return "all";
+  return matched.length > 0 ? matched : ["all"];
 }
 
 function pickWorkshopImage(name: string, index: number): string {
   const lower = name.toLowerCase();
+  if (lower.includes("auto ac") || lower.includes("cooling") || /\bac\b/.test(lower)) {
+    return "/images/workshops/zayed-ac.jpg";
+  }
   if (lower.includes("zayed elite")) return "/images/workshops/october-masters.jpg";
   if (lower.includes("beverly")) return "/images/workshops/october-precision.jpg";
   if (lower.includes("october precision")) return "/images/workshops/zayed-motorworks.jpg";
-  if (lower.includes("juhayna") || lower.includes("japanese") || lower.includes("korean")) {
+  if (lower.includes("juhayna") || lower.includes("tire") || lower.includes("roadside")) {
+    return "/images/workshops/juhayna-tires.jpg";
+  }
+  if (lower.includes("japanese") || lower.includes("korean")) {
     return "/images/workshops/zayed-diagnostics.jpg";
   }
   return WORKSHOP_IMAGES[index % WORKSHOP_IMAGES.length];
@@ -139,6 +183,8 @@ export function mapApiMechanicToViewModel(
       ? mechanic.distanceInMeters
       : undefined;
 
+  const categories = inferCategories(mechanic.services ?? [], mechanic.name);
+
   return {
     id: mechanic.id,
     areaId,
@@ -154,7 +200,8 @@ export function mapApiMechanicToViewModel(
     distanceKm,
     distanceInMeters,
     startingEgp,
-    category: inferCategory(mechanic.services ?? []),
+    category: categories[0] ?? "all",
+    categories,
     imagePath: pickWorkshopImage(mechanic.name, index),
     services: mechanic.services ?? [],
   };

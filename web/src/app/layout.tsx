@@ -3,6 +3,8 @@ import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { GarageProvider } from "@/context/GarageContext";
+import { CartProvider } from "@/context/CartContext";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
@@ -42,7 +44,10 @@ export default function RootLayout({
         <LanguageProvider>
           <AuthProvider>
             <GarageProvider>
-              <AppShell>{children}</AppShell>
+              <CartProvider>
+                <AppShell>{children}</AppShell>
+                <CartDrawer />
+              </CartProvider>
             </GarageProvider>
           </AuthProvider>
         </LanguageProvider>

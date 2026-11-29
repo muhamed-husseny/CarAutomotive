@@ -91,7 +91,7 @@ namespace CarAutomotive.Tests.Integration
 
             // Verify exact counts (zero duplicates, strictly 6th of October & Sheikh Zayed)
             var workshops = await db.MechanicProfiles.Include(m => m.Services).ToListAsync();
-            Assert.Equal(5, workshops.Count);
+            Assert.Equal(6, workshops.Count);
             Assert.All(workshops, w =>
             {
                 Assert.NotNull(w.Location);

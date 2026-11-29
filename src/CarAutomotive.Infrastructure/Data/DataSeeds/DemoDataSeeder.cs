@@ -255,6 +255,26 @@ namespace CarAutomotive.Infrastructure.Data.DataSeeds
                         ("Emergency Tire & Battery Rescue", "Fast roadside tire replacement & jump-start", 250m),
                         ("Ignition & Spark Plug Tune-Up", "Iridium spark plugs and ignition coil testing", 700m)
                     }
+                ),
+                (
+                    OwnerEmail: "workshop.ac.zayed@carautomotive.demo",
+                    UserName: "workshop_ac_zayed",
+                    FirstName: "Karim",
+                    LastName: "Adel",
+                    Name: "Sheikh Zayed Auto AC & Cooling Center",
+                    Phone: "01012345007",
+                    Address: "Hyper One Axis, Sheikh Zayed",
+                    Lng: 30.9992,
+                    Lat: 30.0258,
+                    Rating: 4.9,
+                    Reviews: 71,
+                    Experience: 13,
+                    Services: new[]
+                    {
+                        ("AC Compressor & Freon Recharge", "UV leak detection, vacuum test, and pure R134a freon recharge", 600m),
+                        ("Radiator Flush & Cooling System Repair", "Thermostat, cooling fan, and OEM coolant replacement", 450m),
+                        ("Cabin AC Filter & Evaporator Cleaning", "Anti-bacterial evaporator flush and airflow restoration", 350m)
+                    }
                 )
             };
 
