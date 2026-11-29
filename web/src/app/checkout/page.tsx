@@ -107,7 +107,7 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  const estimatedDeliveryFee = deliveryType === "DIRECT_DELIVERY" ? 60 : 0;
+  const estimatedDeliveryFee = deliveryType === "DIRECT_DELIVERY" ? 50 : 0;
   const estimatedTotal = totalPrice + estimatedDeliveryFee;
 
   async function handleCheckoutSubmit(e: React.FormEvent) {

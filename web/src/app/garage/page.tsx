@@ -415,7 +415,9 @@ function GaragePageContent() {
                     const canCancel =
                       !statusUpper.includes("CANCEL") &&
                       !statusUpper.includes("DELIVER") &&
-                      !statusUpper.includes("SHIP");
+                      !statusUpper.includes("SHIP") &&
+                      !statusUpper.includes("DISPATCH") &&
+                      !statusUpper.includes("WORKSHOP");
                     const isCancelling = cancellingOrderId === order.orderId;
 
                     return (

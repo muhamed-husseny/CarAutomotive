@@ -67,8 +67,7 @@ function inferAreaFromAddressOrCoords(address: string, lat: number): WorkshopAre
   if (
     lower.includes("zayed") ||
     lower.includes("زايد") ||
-    lower.includes("beverly") ||
-    lower.includes("arkan")
+    lower.includes("beverly")
   ) {
     return "sheikh-zayed";
   }

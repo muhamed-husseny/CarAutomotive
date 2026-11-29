@@ -599,14 +599,12 @@ export default function HomePage() {
                       alt={part.name}
                       fallbackLabel={t.sections.photoSlotPart}
                     />
-                    {(part.isCompatible || activeCarLabel) && (
+                    {part.isCompatible && activeCarLabel && (
                       <div className="absolute start-3 top-3">
                         <Badge variant="fitment">
                           <Check className="h-3 w-3 text-[#F5B82E]" strokeWidth={2.25} />
                           <span>
-                            {activeCarLabel
-                              ? `${t.sections.fitsPrefix} ${activeVehicle?.model} ${activeVehicle?.year}`
-                              : t.sections.fitsCar}
+                            {`${t.sections.fitsPrefix} ${activeVehicle?.model} ${activeVehicle?.year}`}
                           </span>
                         </Badge>
                       </div>

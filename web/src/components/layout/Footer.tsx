@@ -56,7 +56,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[14px] text-[#9E9EA8]">
               <li>
                 <Link
-                  href="/workshops?city=6th+of+October"
+                  href="/workshops?area=october"
                   className="hover:text-[#FEFEFE] transition-colors"
                 >
                   {areaLabels[0]}
@@ -64,7 +64,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/workshops?city=Sheikh+Zayed"
+                  href="/workshops?area=sheikh-zayed"
                   className="hover:text-[#FEFEFE] transition-colors"
                 >
                   {areaLabels[1]}
