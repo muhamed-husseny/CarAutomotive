@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { GarageProvider } from "@/context/GarageContext";
 import { CartProvider } from "@/context/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { Analytics } from "@vercel/analytics/next";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({
               <CartProvider>
                 <AppShell>{children}</AppShell>
                 <CartDrawer />
+                <Analytics />
               </CartProvider>
             </GarageProvider>
           </AuthProvider>

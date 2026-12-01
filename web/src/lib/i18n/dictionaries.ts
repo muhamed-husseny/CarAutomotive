@@ -724,9 +724,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       minsWord: "min",
       callNow: "Call",
       clearPinBtn: "Show all",
-      apiOfflineTitle: "Unable to connect to Karkit API",
+      apiOfflineTitle: "Unable to reach Karkit server",
       apiOfflineSubtitle:
-        "Make sure the .NET backend server is running on http://localhost:5050 and try again.",
+        "The server is waking up or temporarily unreachable. Please try again in a moment.",
       retryLoad: "Retry",
       noNearbyInRadius: "No available mechanics within this radius",
       expandRadiusHint: "Try expanding the search radius to 10 km or 20 km.",
@@ -1145,9 +1145,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       minsWord: "دقيقة",
       callNow: "اتصال",
       clearPinBtn: "عرض الكل",
-      apiOfflineTitle: "تعذّر الاتصال بخادم كاركيت (API)",
+      apiOfflineTitle: "تعذّر الاتصال بخادم كاركيت",
       apiOfflineSubtitle:
-        "تأكد من تشغيل الباك إند على http://localhost:5050 ثم أعد المحاولة.",
+        "الخادم قيد التشغيل أو غير متاح مؤقتًا. أعد المحاولة خلال لحظات.",
       retryLoad: "إعادة المحاولة",
       noNearbyInRadius: "لا يوجد ميكانيكي متاح داخل هذا النطاق",
       expandRadiusHint: "جرب توسّع نطاق البحث لـ 10 كم أو 20 كم.",

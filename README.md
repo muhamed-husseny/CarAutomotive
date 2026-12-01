@@ -2,6 +2,8 @@
 
 [![Karkit Full-Stack CI](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml/badge.svg)](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml)
 
+**Live Demo:** [https://karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) · **Live API (Swagger):** [https://karkit.runasp.net/swagger](https://karkit.runasp.net/swagger) · **Health:** [https://karkit.runasp.net/health](https://karkit.runasp.net/health)
+
 A production-ready full-stack hyperlocal automotive platform built for **6th of October City & Sheikh Zayed** — combining a **.NET 8 Onion Architecture API** (PostgreSQL/PostGIS, Redis + L1 fallback, Stripe split-ledger payments) with a **bilingual Arabic (RTL) / English (LTR) Next.js 16 web application** featuring live roadside workshop discovery, guaranteed vehicle fitment checks, optimistic cart & card checkout, and role-based partner dashboards.
 
 <img width="1821" height="871" alt="Karkit CarAutomotive Platform" src="https://github.com/user-attachments/assets/edb5a641-110b-4e40-911b-73d4c430c7ad" />

@@ -330,18 +330,33 @@ export async function apiRequest<T>(
           ? body
           : JSON.stringify(body);
 
-    let response: Response;
-    try {
-      response = await fetch(url, {
+    const performFetch = (token?: string) =>
+      fetch(url, {
         ...rest,
-        headers: buildHeaders(session?.token),
+        headers: buildHeaders(token),
         body: serializedBody,
       });
+
+    let response: Response;
+    try {
+      response = await performFetch(session?.token);
     } catch {
-      throw new ApiError(
-        0,
-        "Unable to reach Karkit API server. Make sure the backend is running on localhost:5050."
-      );
+      if (isGet) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        try {
+          response = await performFetch(session?.token);
+        } catch {
+          throw new ApiError(
+            0,
+            "Unable to reach Karkit server. Please try again in a moment."
+          );
+        }
+      } else {
+        throw new ApiError(
+          0,
+          "Unable to reach Karkit server. Please try again in a moment."
+        );
+      }
     }
 
     // Attempt single-flight refresh on 401 when we had a session
