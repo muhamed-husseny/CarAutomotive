@@ -50,7 +50,7 @@ flowchart LR
 
 | Layer | Stack |
 | --- | --- |
-| **Backend** | .NET 8 (Onion Architecture), EF Core, PostgreSQL + PostGIS, JWT RBAC, Redis + L1 Cache, Stripe |
+| **Backend** | .NET (Onion Architecture), EF Core, PostgreSQL + PostGIS, JWT RBAC, Redis + L1 Cache, Stripe |
 | **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Leaflet Maps, Bilingual AR (RTL) / EN (LTR) |
 | **Quality & Deploy** | 33 xUnit Tests, ESLint, GitHub Actions CI, Docker, Vercel (Web), MonsterASP.NET (API), Supabase (DB) |
 
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Run Locally
 
-### Backend (`.NET 8`)
+### Backend (`.NET `)
 ```bash
 dotnet restore CarAutomotive.sln
 dotnet test CarAutomotive.sln -c Release
