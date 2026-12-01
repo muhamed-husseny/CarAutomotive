@@ -1,7 +1,7 @@
 # Karkit — Automotive Workshops & Spare Parts Platform
 
 
-**Live App:** [karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) · 
+**Live App:** [karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) 
 
 Karkit helps car owners find nearby certified workshops, book maintenance appointments, and buy genuine spare parts guaranteed to fit their car — all in Arabic and English.
 
