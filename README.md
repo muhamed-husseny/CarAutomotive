@@ -10,8 +10,11 @@ Karkit helps car owners find nearby certified workshops, book maintenance appoin
 ## What It Does
 
 - **For Drivers:** Locate the nearest workshop on an interactive map when your car breaks down, book appointments, save your cars in *My Garage*, verify spare-part fitment before buying, and order parts for home delivery or direct workshop installation.
+
 - **For Workshops (`/mechanic`):** Manage incoming customer bookings, update repair status in real time, and issue digital repair invoices.
+
 - **For Spare Parts Merchants (`/merchant`):** Track customer orders, update shipping status, and monitor net earnings (`85%` payout after platform commission).
+
 - **For Admins (`/admin`):** Manage platform accounts, spare parts catalog, categories, brands, and admin roles.
 
 ---
