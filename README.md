@@ -6,7 +6,8 @@
 
 A production-ready full-stack hyperlocal automotive platform built for **6th of October City & Sheikh Zayed** — combining a **.NET 8 Onion Architecture API** (PostgreSQL/PostGIS, Redis + L1 fallback, Stripe split-ledger payments) with a **bilingual Arabic (RTL) / English (LTR) Next.js 16 web application** featuring live roadside workshop discovery, guaranteed vehicle fitment checks, optimistic cart & card checkout, and role-based partner dashboards.
 
-<img width="1821" height="871" alt="Karkit CarAutomotive Platform" src="https://github.com/user-attachments/assets/edb5a641-110b-4e40-911b-73d4c430c7ad" />
+<img <img width="1832" height="900" alt="image" src="https://github.com/user-attachments/assets/41c419c3-1a04-495f-a516-84c3b217c43f" />
+ />
 
 ---
 
