@@ -2,9 +2,9 @@
 
 [![Karkit Full-Stack CI](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml/badge.svg)](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml)
 
-**Live App:** [karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) · **API Docs:** [karkit.runasp.net/swagger](https://karkit.runasp.net/swagger)
+**Live App:** [karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) · 
 
-Karkit helps car owners in **6th of October & Sheikh Zayed** find nearby certified workshops, book maintenance appointments, and buy genuine spare parts guaranteed to fit their car — all in Arabic and English.
+Karkit helps car owners find nearby certified workshops, book maintenance appointments, and buy genuine spare parts guaranteed to fit their car — all in Arabic and English.
 
 ---
 
