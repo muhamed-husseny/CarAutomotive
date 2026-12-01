@@ -17,18 +17,6 @@ Karkit helps car owners find nearby certified workshops, book maintenance appoin
 
 - **For Admins (`/admin`):** Manage platform accounts, spare parts catalog, categories, brands, and admin roles.
 
----
-
-## Try It Live
-
-Use any of the accounts below on [karkit-ruddy.vercel.app/login](https://karkit-ruddy.vercel.app/login) (Password: `DemoPass123!`):
-
-| Role | Email | Portal |
-| --- | --- | --- |
-| **Driver** | `customer@carautomotive.demo` | `/garage`, `/workshops`, `/parts`, `/checkout` |
-| **Workshop** | `mechanic@carautomotive.demo` | `/mechanic` |
-| **Merchant** | `merchant@carautomotive.demo` | `/merchant` |
-| **Admin** | `admin@carautomotive.demo` | `/admin` |
 
 ---
 
