@@ -39,7 +39,7 @@ flowchart LR
 | Layer | Stack |
 | --- | --- |
 | **Backend** | .NET (Onion Architecture), EF Core, PostgreSQL + PostGIS, JWT RBAC, Redis + L1 Cache, Stripe |
-| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Leaflet Maps, Bilingual AR (RTL) / EN (LTR) |
+| **Frontend** | Next.js, React, TypeScript, Tailwind CSS, Leaflet Maps, Bilingual AR (RTL) / EN (LTR) |
 | **Quality & Deploy** | 33 xUnit Tests, ESLint, GitHub Actions CI, Docker, Vercel (Web), MonsterASP.NET (API), Supabase (DB) |
 
 ---
@@ -54,7 +54,7 @@ dotnet run --project src/CarAutomotive.API -- --seed-demo
 # Runs on http://localhost:5050 (Swagger at /swagger)
 ```
 
-### Frontend (`Next.js 16`)
+### Frontend (`Next.js`)
 ```bash
 cd web
 npm install
