@@ -1,6 +1,5 @@
 # Karkit — Automotive Workshops & Spare Parts Platform
 
-[![Karkit Full-Stack CI](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml/badge.svg)](https://github.com/muhamed-husseny/CarAutomotive/actions/workflows/ci.yml)
 
 **Live App:** [karkit-ruddy.vercel.app](https://karkit-ruddy.vercel.app) · 
 
